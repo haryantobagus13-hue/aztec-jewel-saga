@@ -375,19 +375,32 @@ class AztecBoardController {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.translate(this.shake.offsetX, this.shake.offsetY);
-      // Latar papan batu kuil: gradasi obsidian, kisi emas redup, dan ukiran sudut.
+      // Obsidian temple slab: layered stone, carved cell bevels and subtle mineral grain.
       const templeBg = ctx.createLinearGradient(0, 0, width, height);
-      templeBg.addColorStop(0, "#273027");
-      templeBg.addColorStop(.48, "#111a18");
-      templeBg.addColorStop(1, "#241b12");
+      templeBg.addColorStop(0, "#3b4034");
+      templeBg.addColorStop(.22, "#1b2928");
+      templeBg.addColorStop(.58, "#0b1419");
+      templeBg.addColorStop(1, "#302317");
       ctx.fillStyle = templeBg;
       ctx.fillRect(0, 0, width, height);
+      const grain = Math.max(1, width / 180);
       for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-        ctx.fillStyle = (row + col) % 2 === 0 ? "rgba(8, 13, 14, .34)" : "rgba(38, 32, 21, .25)";
-        ctx.fillRect(col * cellW, row * cellH, cellW + .5, cellH + .5);
-        ctx.strokeStyle = "rgba(220, 174, 83, .10)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(col * cellW + .5, row * cellH + .5, cellW - 1, cellH - 1);
+        const x = col * cellW, y = row * cellH;
+        const cell = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
+        cell.addColorStop(0, (row + col) % 2 ? "rgba(90,105,88,.22)" : "rgba(7,13,16,.50)");
+        cell.addColorStop(1, "rgba(0,0,0,.52)");
+        ctx.fillStyle = cell;
+        ctx.beginPath(); ctx.roundRect(x + 1, y + 1, cellW - 2, cellH - 2, Math.max(2, cellW * .09)); ctx.fill();
+        ctx.strokeStyle = "rgba(226,190,119,.24)"; ctx.lineWidth = Math.max(.7, cellW * .012); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,235,183,.11)"; ctx.lineWidth = Math.max(.6, cellW * .008);
+        ctx.beginPath(); ctx.moveTo(x + grain * 2, y + grain * 2); ctx.lineTo(x + cellW * .34, y + grain * 2); ctx.lineTo(x + grain * 2, y + cellH * .3); ctx.stroke();
+        // Small mineral flecks are deterministic, avoiding frame-to-frame noise.
+        ctx.fillStyle = "rgba(220,190,135,.12)";
+        for (let k = 0; k < 3; k++) {
+          const fx = x + cellW * (((row * 7 + col * 11 + k * 13) % 19) + 1) / 21;
+          const fy = y + cellH * (((row * 5 + col * 3 + k * 7) % 17) + 1) / 19;
+          ctx.fillRect(fx, fy, grain, grain);
+        }
       }
       ctx.save();
       ctx.strokeStyle = "rgba(246, 208, 116, .18)";
