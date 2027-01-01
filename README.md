@@ -226,3 +226,26 @@ Perubahan SVG sebelumnya **belum menghasilkan perubahan desain gameplay yang ber
 - [ ] Belum ada klaim bahwa kualitas premium/target akhir tercapai.
 
 **Aturan checkpoint:** jangan mengulang audit ini pada perubahan berikutnya kecuali ada file/fitur baru atau perubahan arsitektur yang membuat temuan di atas tidak berlaku. Gunakan temuan audit ini sebagai dasar implementasi selanjutnya.
+
+
+## Rebuild Visual Tahap 1 — Gem Material & Temple Board — 2 Januari 2027
+
+### Implementasi
+- Mengganti renderer gem yang sebelumnya bergantung pada SVG eksternal/fallback menjadi renderer Canvas prosedural berlapis: siluet, rim bevel, facet crown, inner bezel, highlight specular, glow, dan glyph per jenis batu.
+- Membuat material enam gem dengan palet dan cahaya berbeda (jade, turquoise, ruby, amber, amethyst, sunstone).
+- Memperbarui permukaan papan menjadi slab obsidian bergradasi, slot batu ber-bevel, garis ukiran, dan mineral flecks deterministik.
+- Mekanik grid/match/cascade/booster/input tidak diubah.
+- Runtime cache dinaikkan: sprite renderer v9, entry canvas v9, stylesheet v7.
+
+### Commit
+- Gem renderer: `8846235`
+- Temple board surface: `151252a`
+- Renderer cache: `234cb0a`
+- Mobile entry/cache: `7869d43`
+
+### Verifikasi dan batasan
+- [x] Runtime tidak lagi perlu menunggu file SVG untuk menggambar gem; renderer prosedural langsung menggambar gem.
+- [x] Board renderer menggunakan permukaan batu dan detail slot baru.
+- [x] Import renderer dan entry HTML menggunakan cache version baru.
+- [ ] Belum diuji di browser nyata/Android; tidak boleh menyatakan visual sudah berhasil sebelum screenshot perangkat diperiksa.
+- [ ] HUD, map, menu, result, animasi gem, audio, dan efek combo masih perlu tahap rebuild berikutnya.
