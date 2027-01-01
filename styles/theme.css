@@ -1,94 +1,71 @@
 :root {
-  --bg-obsidian: #0d0f14;
+  --bg-obsidian: #0d1014;
   --gold-trim: #d9a441;
+  --gold-bright: #f6d074;
   --stone-frame: #232733;
   --text-light: #f6f1e7;
 }
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--bg-obsidian);
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle at 50% 0%, #24301f 0%, #0b0e12 65%);
   color: var(--text-light);
-  font-family: system-ui, -apple-system, sans-serif;
-  overflow: hidden;
+  font-family: system-ui, -apple-system, sans-serif; overflow: hidden;
 }
-
 .phone-frame {
-  position: relative;
-  width: min(100vw, calc(100vh * 9 / 16));
-  height: 100dvh;
+  position: relative; width: min(100vw, calc(100vh * 9 / 16)); height: 100dvh;
   margin: 0 auto;
-  background: radial-gradient(circle at top, #1d2433, #0b0d12 75%);
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
+  background:
+    radial-gradient(circle at 50% 10%, rgba(217, 164, 65, 0.16), transparent 45%),
+    linear-gradient(180deg, #1a2219 0%, #0d1014 42%, #090b0e 100%);
+  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
 }
+.screen { display: none; width: 100%; height: 100%; flex-direction: column; justify-content: space-between; padding: 14px; gap: 10px; }
+.screen.active { display: flex; }
 
-.screen {
-  display: none;
-  width: 100%;
-  height: 100%;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 16px;
-}
-
-.screen.active {
-  display: flex;
-}
-
-.hud-top {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
+.hud-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hud-box {
-  background: rgba(20, 24, 34, 0.9);
+  background: linear-gradient(180deg, #4b3a22 0%, #241b11 65%, #17120c 100%);
   border: 1.5px solid var(--gold-trim);
-  border-radius: 12px;
-  padding: 8px 10px;
-  text-align: center;
+  border-radius: 12px; padding: 8px 10px; text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 163, 0.35), 0 6px 16px rgba(0, 0, 0, 0.55);
 }
-
-.hud-box span {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  opacity: 0.8;
-}
-
-.hud-box strong {
-  font-size: 18px;
-}
+.hud-box span { display: block; font-size: 10px; letter-spacing: 0.12em; color: #e8cfa0; opacity: 0.9; }
+.hud-box strong { font-size: 19px; color: #fff6dc; text-shadow: 0 2px 4px rgba(0,0,0,0.7); }
 
 .board-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  margin: auto 0;
-  border-radius: 18px;
-  border: 3px solid var(--gold-trim);
-  background: #141822;
+  position: relative; width: 100%; aspect-ratio: 1 / 1; margin: auto 0;
+  border-radius: 16px;
+  border: 3px solid var(--gold-bright);
+  background: #12100d;
+  padding: 5px;
   overflow: hidden;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  box-shadow:
+    0 0 0 2px #5c4114,
+    0 18px 42px rgba(0, 0, 0, 0.8),
+    inset 0 0 18px rgba(0, 0, 0, 0.85);
 }
+#game-canvas { width: 100%; height: 100%; display: block; border-radius: 11px; touch-action: none; }
 
-#game-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
+/* Gaya tombol paket visual, disesuaikan dengan class yang dipakai index.html. */
+.hud-controls, .booster-bar, .game-controls {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 7px;
 }
+.hud-controls button, .booster-bar button, .game-controls button {
+  background: linear-gradient(180deg, #e5b34b 0%, #a9731b 100%);
+  color: #1c1306;
+  border: 1.5px solid #ffe39e;
+  border-radius: 11px;
+  padding: 9px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.hud-controls button:active, .booster-bar button:active, .game-controls button:active { transform: translateY(1px) scale(0.98); }
 
-
-/* Compact gameplay controls stay inside the 9:16 phone frame. */
+/* Pertahankan layout gameplay ringkas agar papan dan tombol muat di layar HP. */
 #screen-gameplay {
   justify-content: flex-start;
   gap: clamp(8px, 1.6vh, 14px);
@@ -103,28 +80,21 @@ html, body {
   margin: auto;
   flex-shrink: 1;
 }
-#game-canvas { touch-action: none; }
 .game-controls {
-  display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 5px;
   width: 100%;
   flex: 0 0 auto;
   padding-bottom: max(2px, env(safe-area-inset-bottom));
 }
-.game-control, .pause-card button {
+.game-controls .game-control {
   min-width: 0;
   min-height: 42px;
   padding: 6px 3px;
-  border: 1px solid var(--gold-trim);
   border-radius: 9px;
-  background: linear-gradient(180deg, #343b4b, #171c27);
-  color: var(--text-light);
   font-size: clamp(8px, 2.5vw, 11px);
-  font-weight: 800;
-  letter-spacing: .02em;
 }
-.game-control span { display: block; color: #f6d27c; font-size: 11px; }
+.game-control span { display: block; color: #fff6dc; font-size: 11px; }
 .game-control:disabled { opacity: .42; }
 .game-pause-overlay {
   position: absolute;
@@ -144,10 +114,19 @@ html, body {
   text-align: center;
   border: 1px solid var(--gold-trim);
   border-radius: 16px;
-  background: #171c27;
+  background: linear-gradient(180deg, #4b3a22, #17120c);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .65);
+}
+.pause-card button {
+  min-height: 42px;
+  border: 1.5px solid #ffe39e;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #e5b34b, #a9731b);
+  color: #1c1306;
+  font-weight: 800;
 }
 @media (max-height: 650px) {
   #screen-gameplay { padding: 9px; gap: 6px; }
   #screen-gameplay .board-frame { max-height: 48dvh; }
-  .game-control { min-height: 36px; }
+  .game-controls .game-control { min-height: 36px; }
 }
