@@ -23,6 +23,7 @@ class AztecBoardController {
     this.level = null; this.board = []; this.score = 0; this.movesLeft = 0;
     this.selected = null; this.pointerStart = null; this.busy = false; this.gameEnded = false;
     this.lastTime = 0; this.dpr = 1; this.size = 360; this.endTimer = null;
+    this.boardBaseCache = null; this.boardBaseKey = "";
     this.boosterMode = null; this.boosterInventory = loadSave().boosters || { hammer: 2, rowBlast: 2 };
     this.hint = null; this.hintTimer = null; this.paused = false;
     window.addEventListener("resize", () => this._resize());
@@ -350,6 +351,40 @@ class AztecBoardController {
     this.endTimer = setTimeout(() => window.dispatchEvent(new CustomEvent("aztec:game-end", { detail })), 320);
   }
 
+  _getBoardBase(width,height,rows,cols) {
+    const key=`${Math.round(width)}x${Math.round(height)}:${rows}x${cols}`;
+    if(this.boardBaseCache && this.boardBaseKey===key) return this.boardBaseCache;
+    const canvas=typeof OffscreenCanvas!=="undefined"?new OffscreenCanvas(Math.max(1,Math.ceil(width)),Math.max(1,Math.ceil(height))):document.createElement("canvas");
+    canvas.width=Math.max(1,Math.ceil(width));canvas.height=Math.max(1,Math.ceil(height));
+    const b=canvas.getContext("2d"),cellW=width/cols,cellH=height/rows;
+    const slab=b.createLinearGradient(0,0,width,height);
+    slab.addColorStop(0,"#35463e");slab.addColorStop(.2,"#1c302d");slab.addColorStop(.55,"#101b20");slab.addColorStop(1,"#30261c");
+    b.fillStyle=slab;b.fillRect(0,0,width,height);
+    const vignette=b.createRadialGradient(width*.5,height*.45,width*.08,width*.5,height*.5,width*.72);
+    vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(0,0,0,.38)");b.fillStyle=vignette;b.fillRect(0,0,width,height);
+    b.strokeStyle="rgba(229,194,125,.26)";b.lineWidth=Math.max(1,width*.012);b.strokeRect(width*.012,height*.012,width*.976,height*.976);
+    b.save();b.globalAlpha=.12;b.strokeStyle="#d7c28f";b.lineWidth=Math.max(.5,width*.002);
+    for(let k=1;k<6;k++){const yy=height*k/6;b.beginPath();b.moveTo(0,yy);b.lineTo(width,yy+Math.sin(k*2.4)*height*.012);b.stroke();}b.restore();
+    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+      const x=col*cellW,y=row*cellH,pad=Math.max(1,cellW*.035),w=cellW-pad*2,h=cellH-pad*2,rad=Math.max(2,cellW*.085);
+      const stone=b.createLinearGradient(x,y,x+cellW,y+cellH);
+      stone.addColorStop(0,(row+col)%2?"#34413a":"#26322f");stone.addColorStop(.48,(row+col)%2?"#1b2828":"#172225");stone.addColorStop(1,"#080f14");
+      b.fillStyle=stone;b.beginPath();b.roundRect(x+pad,y+pad,w,h,rad);b.fill();
+      b.strokeStyle="rgba(0,0,0,.9)";b.lineWidth=Math.max(1.4,cellW*.045);b.stroke();
+      const bevel=b.createLinearGradient(x+pad,y+pad,x+cellW-pad,y+cellH-pad);
+      bevel.addColorStop(0,"rgba(238,211,151,.32)");bevel.addColorStop(.3,"rgba(196,165,106,.08)");bevel.addColorStop(1,"rgba(0,0,0,.72)");
+      b.strokeStyle=bevel;b.lineWidth=Math.max(.8,cellW*.022);b.stroke();
+      b.strokeStyle="rgba(223,205,160,.1)";b.lineWidth=Math.max(.55,cellW*.008);b.beginPath();b.roundRect(x+pad*2.2,y+pad*2.2,w-pad*2.4,h-pad*2.4,rad*.7);b.stroke();
+      b.strokeStyle="rgba(231,197,126,.2)";b.lineWidth=Math.max(.55,cellW*.008);const arm=cellW*.1;
+      for(const sx of [-1,1])for(const sy of [-1,1]){const px=x+cellW*.5+sx*cellW*.34,py=y+cellH*.5+sy*cellH*.34;b.beginPath();b.moveTo(px-sx*arm,py);b.lineTo(px,py);b.lineTo(px,py-sy*arm);b.stroke();}
+      b.fillStyle="rgba(224,190,127,.12)";
+      for(let k=0;k<3;k++){const fx=x+cellW*((((row*17+col*11+k*7)%29)+1)/31),fy=y+cellH*((((row*13+col*19+k*5)%23)+1)/25);b.fillRect(fx,fy,Math.max(.5,cellW/240),Math.max(.5,cellW/240));}
+    }
+    b.save();b.strokeStyle="rgba(244,207,126,.26)";b.lineWidth=Math.max(.8,width*.0035);const inset=width*.018,step=width*.045;
+    for(let k=0;k<3;k++){const d=inset+k*step;b.beginPath();b.moveTo(d,d+step);b.lineTo(d,d);b.lineTo(d+step,d);b.moveTo(width-d-step,d);b.lineTo(width-d,d);b.lineTo(width-d,d+step);b.moveTo(d,height-d-step);b.lineTo(d,height-d);b.lineTo(d+step,height-d);b.moveTo(width-d-step,height-d);b.lineTo(width-d,height-d);b.lineTo(width-d,height-d-step);b.stroke();}b.restore();
+    this.boardBaseCache=canvas;this.boardBaseKey=key;return canvas;
+  }
+
   _loop(now) {
     const dt = Math.min(.05, (now - (this.lastTime || now)) / 1000);
     this.lastTime = now;
@@ -375,60 +410,8 @@ class AztecBoardController {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.translate(this.shake.offsetX, this.shake.offsetY);
-      // Carved temple floor: layered basalt, mineral seams, relief and inset sockets.
-      const slab=ctx.createLinearGradient(0,0,width,height);
-      slab.addColorStop(0,"#526052"); slab.addColorStop(.12,"#263b38"); slab.addColorStop(.48,"#101c20"); slab.addColorStop(.82,"#17201d"); slab.addColorStop(1,"#49321d");
-      ctx.fillStyle=slab; ctx.fillRect(0,0,width,height);
-      const edge=ctx.createLinearGradient(0,0,width,height);
-      edge.addColorStop(0,"rgba(244,211,143,.34)"); edge.addColorStop(.2,"rgba(5,9,11,.1)"); edge.addColorStop(.8,"rgba(0,0,0,.2)"); edge.addColorStop(1,"rgba(235,184,94,.24)");
-      ctx.strokeStyle=edge; ctx.lineWidth=Math.max(2,width*.018); ctx.strokeRect(width*.012,height*.012,width*.976,height*.976);
-      // Broad stone courses and subtle diagonal mineral veins.
-      ctx.save(); ctx.globalAlpha=.22; ctx.strokeStyle="#d6bd86"; ctx.lineWidth=Math.max(.5,width*.002);
-      for(let k=1;k<6;k++){const yy=height*k/6;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(width,yy+Math.sin(k*2.4)*height*.012);ctx.stroke();}
-      ctx.restore();
-      const grain=Math.max(.7,width/220);
-      for(let row=0;row<rows;row++) for(let col=0;col<cols;col++){
-        const x=col*cellW,y=row*cellH,pad=Math.max(1,cellW*.035),w=cellW-pad*2,h=cellH-pad*2,r=Math.max(2,cellW*.085);
-        const stone=ctx.createLinearGradient(x,y,x+cellW,y+cellH);
-        stone.addColorStop(0,(row+col)%2?"#34413a":"#26322f");
-        stone.addColorStop(.42,(row+col)%2?"#1b2828":"#172225");
-        stone.addColorStop(1,"#080f14");
-        ctx.fillStyle=stone;ctx.beginPath();ctx.roundRect(x+pad,y+pad,w,h,r);ctx.fill();
-        // Recessed socket lip and multi-level chiseled bevel.
-        ctx.strokeStyle="rgba(0,0,0,.92)";ctx.lineWidth=Math.max(1.4,cellW*.045);ctx.stroke();
-        const bevel=ctx.createLinearGradient(x+pad,y+pad,x+cellW-pad,y+cellH-pad);
-        bevel.addColorStop(0,"rgba(238,211,151,.46)");bevel.addColorStop(.28,"rgba(196,165,106,.12)");bevel.addColorStop(.72,"rgba(0,0,0,.12)");bevel.addColorStop(1,"rgba(0,0,0,.8)");
-        ctx.strokeStyle=bevel;ctx.lineWidth=Math.max(.8,cellW*.025);ctx.stroke();
-        ctx.strokeStyle="rgba(223,205,160,.13)";ctx.lineWidth=Math.max(.55,cellW*.009);
-        ctx.beginPath();ctx.roundRect(x+pad*2.2,y+pad*2.2,w-pad*2.4,h-pad*2.4,r*.7);ctx.stroke();
-        // Corner glyph cuts, tiny chisel scars and stable mineral grains.
-        ctx.strokeStyle="rgba(231,197,126,.24)";ctx.lineWidth=Math.max(.55,cellW*.009);
-        const arm=cellW*.12;
-        for(const sx of [-1,1])for(const sy of [-1,1]){
-          const px=x+cellW*.5+sx*cellW*.34,py=y+cellH*.5+sy*cellH*.34;
-          ctx.beginPath();ctx.moveTo(px-sx*arm,py);ctx.lineTo(px,py);ctx.lineTo(px,py-sy*arm);ctx.stroke();
-        }
-        ctx.fillStyle="rgba(224,190,127,.16)";
-        for(let k=0;k<5;k++){
-          const fx=x+cellW*((((row*17+col*11+k*7)%29)+1)/31);
-          const fy=y+cellH*((((row*13+col*19+k*5)%23)+1)/25);
-          ctx.fillRect(fx,fy,grain*(k%2?1:.6),grain*(k%2?1:.6));
-        }
-        // A restrained central sun-stone relief remains visible around the gem.
-        ctx.save();ctx.translate(x+cellW*.5,y+cellH*.5);ctx.globalAlpha=.11;
-        ctx.strokeStyle="#e5c783";ctx.lineWidth=Math.max(.6,cellW*.012);
-        ctx.beginPath();ctx.moveTo(0,-cellH*.27);ctx.lineTo(cellW*.12,0);ctx.lineTo(0,cellH*.27);ctx.lineTo(-cellW*.12,0);ctx.closePath();ctx.stroke();
-        ctx.restore();
-      }
-      // Outer temple inscription: stepped fret motif on all four sides.
-      ctx.save();ctx.strokeStyle="rgba(244,207,126,.32)";ctx.lineWidth=Math.max(.8,width*.004);
-      const inset=width*.018,step=width*.045;
-      for(let k=0;k<4;k++){
-        const d=inset+k*step;
-        ctx.beginPath();ctx.moveTo(d,d+step);ctx.lineTo(d,d);ctx.lineTo(d+step,d);ctx.moveTo(width-d-step,d);ctx.lineTo(width-d,d);ctx.lineTo(width-d,d+step);
-        ctx.moveTo(d,height-d-step);ctx.lineTo(d,height-d);ctx.lineTo(d+step,height-d);ctx.moveTo(width-d-step,height-d);ctx.lineTo(width-d,height-d);ctx.lineTo(width-d,height-d-step);ctx.stroke();
-      }
-      ctx.restore();
+      const boardBase = this._getBoardBase(width,height,rows,cols);
+      ctx.drawImage(boardBase,0,0,width,height);
       for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
         const tile = this.board[row]?.[col];
         if (tile) this.sprites.drawGem(ctx, tile, tile.x * cellW, tile.y * cellH, Math.min(cellW, cellH), tile.scaleX, tile.scaleY, this.selected?.row === row && this.selected?.col === col, (row + col) % 2);
