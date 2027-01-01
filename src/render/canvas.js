@@ -7,7 +7,6 @@ import { SpriteAtlas } from "./sprites.js?v=10";
 import { ParticlePool } from "./particles.js";
 import { ScreenShake } from "./shake.js";
 import { updateTargetMeter } from "./hud-meter.js";
-import { WebGLBoardFX } from "./webgl-fx.js";
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -17,7 +16,6 @@ class AztecBoardController {
     this.ctx = this.canvas?.getContext("2d", { alpha: false });
     this.gemTypes = DEFAULT_GEMS;
     this.sprites = new SpriteAtlas(this.gemTypes);
-    this.webglFx = new WebGLBoardFX(document.getElementById("webgl-fx-canvas"));
     this.particles = new ParticlePool();
     this.shake = new ScreenShake();
     this.level = null; this.board = []; this.score = 0; this.movesLeft = 0;
@@ -53,12 +51,12 @@ class AztecBoardController {
     if (!this.canvas) return;
     const rect = this.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    // Keep the backing store modest on mobile: fill-rate scales with DPR squared.
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     this.size = Math.min(rect.width, rect.height);
     this.dpr = dpr;
-    this.webglFx?.resize(rect.width, rect.height, dpr);
   }
 
   startLevel(level) {
@@ -280,8 +278,7 @@ class AztecBoardController {
         if (!tile) continue;
         const x = (col + .5) * cellSize, y = (row + .5) * cellSize;
         this.particles.spawnBurst(x, y, tile.type, tile.special ? 22 : 12);
-        this.webglFx?.triggerBurst(x, y, tile.type, tile.special ? 24 : 12);
-        if (tile.special) {
+          if (tile.special) {
           triggeredSpecial = true;
           this.particles.spawnShockwave(x, y, "#ffe082", cellSize * 2.2);
           this.shake.add(.32);
@@ -389,7 +386,6 @@ class AztecBoardController {
     const dt = Math.min(.05, (now - (this.lastTime || now)) / 1000);
     this.lastTime = now;
     if (!this.paused) { this.shake.update(dt); this.particles.update(dt); }
-    this.webglFx?.render(dt, this.paused);
     for (const row of this.board) for (const tile of row) {
       if (!tile) continue;
       const previousY = tile.y;
