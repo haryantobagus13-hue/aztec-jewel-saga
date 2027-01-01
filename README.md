@@ -151,7 +151,7 @@ Belum ada rebuild visual yang dinyatakan selesai. Target akhir tetap jauh melamp
 ### Perubahan implementasi pertama
 - Menambahkan enam aset vektor gem orisinal ke `assets/gems/`: jade, turquoise, ruby, amber, amethyst, dan sunstone.
 - Setiap aset memiliki siluet, facet planes, garis pantulan, rim, bayangan, dan glyph Aztec khusus.
-- `src/render/sprites.js` sekarang memuat `assets/gems/<type>.svg?v=1` dan tetap menyediakan fallback Canvas bila aset gagal dimuat.
+- `src/render/sprites.js` sekarang memuat `assets/gems/<type>.svg?v=2` dan tetap menyediakan fallback Canvas bila aset gagal dimuat.
 - File dibuat pada path aset yang memang sudah disiapkan; tidak ada folder/file duplikat.
 
 ### Verifikasi checkpoint
@@ -164,6 +164,30 @@ Belum ada rebuild visual yang dinyatakan selesai. Target akhir tetap jauh melamp
 
 ### Commit checkpoint
 - Aset gem: `70daac6`, `21acc2a`, `fd49857`, `109a06e`, `233cd2e`, `48cce0e`.
-- Loader sprite: `9a40f17`.
+- Loader sprite awal: `9a40f17` (kemudian diperbaiki pada checkpoint berikutnya).
 
 **Checkpoint berikutnya:** validasi aset di runtime dan mulai memecah controller gameplay dari renderer tanpa merusak mekanik yang sudah ada.
+
+
+## Checkpoint Perbaikan Runtime Gem — 2 Januari 2027
+
+### Temuan dari screenshot Android
+- Screenshot HP memperlihatkan gem masih tampil sebagai ikon datar yang sama; penggantian aset sebelumnya belum menghasilkan perubahan visual yang diharapkan.
+- Audit langsung menemukan markup SVG rusak pada keenam aset: beberapa elemen dekoratif memiliki tag `<path>` tersarang secara keliru di dalam atribut `d`. Kegagalan pemuatan gambar tidak terlihat karena loader mengabaikan `onerror` dan renderer otomatis memakai fallback Canvas.
+- Ini menjelaskan mengapa tampilan HP masih sama: screenshot menunjukkan fallback, bukan SVG yang dimaksudkan.
+
+### Perbaikan yang diterapkan
+- Memperbaiki markup dekoratif keenam aset SVG tanpa menggandakan file.
+- Menaikkan URL aset menjadi `?v=2`, import sprite atlas menjadi `?v=8`, dan entry renderer di `index.html` menjadi `?v=8` untuk memaksa cache baru.
+- Mekanik match-3, board, input, skor, dan booster tidak diubah pada perbaikan ini.
+
+### Verifikasi
+- [x] Keenam file SVG diperbarui pada path aset yang sama.
+- [x] Loader membaca URL SVG versi 2.
+- [x] Renderer mengimpor sprite atlas versi 8.
+- [x] `index.html` memuat renderer versi 8.
+- [ ] Rendering aktual di browser HP belum diverifikasi setelah perbaikan.
+- [ ] Target visual premium belum dinyatakan tercapai; perlu evaluasi screenshot terbaru dari perangkat.
+
+Commit perbaikan SVG: `e93578f`, `04579ea`, `da7e021`, `c4131b9`, `cdaf4d4`, `a40dcb0`.
+Commit cache/runtime: `42b064d`, `10178ac`, `6fd64d3`.
