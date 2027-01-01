@@ -18,7 +18,7 @@ export class SpriteAtlas {
     }
   }
 
-  drawGem(ctx, tile, x, y, size, scaleX = 1, scaleY = 1, isSelected = false) {
+  drawGem(ctx, tile, x, y, size, scaleX = 1, scaleY = 1, isSelected = false, parity = 0) {
     const { type, special } = tile;
     const pal = PALETTES[type] || PALETTES.amber;
     const pad = size * 0.07;
@@ -27,15 +27,37 @@ export class SpriteAtlas {
     ctx.save();
     ctx.translate(x + size * 0.5, y + size * 0.5);
 
-    // Slot batu gelap per petak
+    // Slot batu kuil: pola selang-seling agar tiap petak terbaca jelas.
     const slot = size * 0.92;
-    ctx.fillStyle = 'rgba(12, 11, 10, 0.72)';
+    const slotGradient = ctx.createLinearGradient(-slot * 0.5, -slot * 0.5, slot * 0.5, slot * 0.5);
+    slotGradient.addColorStop(0, parity ? 'rgba(42, 35, 25, 0.96)' : 'rgba(24, 27, 28, 0.96)');
+    slotGradient.addColorStop(1, parity ? 'rgba(10, 12, 14, 0.98)' : 'rgba(17, 14, 11, 0.98)');
+    ctx.fillStyle = slotGradient;
     ctx.beginPath();
     ctx.roundRect(-slot * 0.5, -slot * 0.5, slot, slot, size * 0.12);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(217, 164, 65, 0.22)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = parity ? 'rgba(230, 183, 91, 0.38)' : 'rgba(217, 164, 65, 0.22)';
+    ctx.lineWidth = Math.max(1, size * 0.012);
     ctx.stroke();
+    // Retakan/serat batu halus pada slot, deterministik berdasarkan parity.
+    ctx.save();
+    ctx.strokeStyle = parity ? 'rgba(238, 204, 135, 0.16)' : 'rgba(180, 158, 121, 0.12)';
+    ctx.lineWidth = Math.max(0.6, size * 0.008);
+    ctx.beginPath();
+    if (parity) {
+      ctx.moveTo(-slot * 0.34, slot * 0.28);
+      ctx.lineTo(-slot * 0.18, slot * 0.12);
+      ctx.lineTo(-slot * 0.22, -slot * 0.02);
+      ctx.moveTo(slot * 0.18, -slot * 0.3);
+      ctx.lineTo(slot * 0.08, -slot * 0.16);
+    } else {
+      ctx.moveTo(-slot * 0.3, -slot * 0.22);
+      ctx.lineTo(-slot * 0.16, -slot * 0.1);
+      ctx.moveTo(slot * 0.22, slot * 0.16);
+      ctx.lineTo(slot * 0.32, slot * 0.28);
+    }
+    ctx.stroke();
+    ctx.restore();
 
     ctx.scale(scaleX, scaleY);
 
