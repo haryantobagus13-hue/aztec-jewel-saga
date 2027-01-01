@@ -375,44 +375,58 @@ class AztecBoardController {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.translate(this.shake.offsetX, this.shake.offsetY);
-      // Obsidian temple slab: layered stone, carved cell bevels and subtle mineral grain.
-      const templeBg = ctx.createLinearGradient(0, 0, width, height);
-      templeBg.addColorStop(0, "#3b4034");
-      templeBg.addColorStop(.22, "#1b2928");
-      templeBg.addColorStop(.58, "#0b1419");
-      templeBg.addColorStop(1, "#302317");
-      ctx.fillStyle = templeBg;
-      ctx.fillRect(0, 0, width, height);
-      const grain = Math.max(1, width / 180);
-      for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-        const x = col * cellW, y = row * cellH;
-        const cell = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
-        cell.addColorStop(0, (row + col) % 2 ? "rgba(90,105,88,.22)" : "rgba(7,13,16,.50)");
-        cell.addColorStop(1, "rgba(0,0,0,.52)");
-        ctx.fillStyle = cell;
-        ctx.beginPath(); ctx.roundRect(x + 1, y + 1, cellW - 2, cellH - 2, Math.max(2, cellW * .09)); ctx.fill();
-        ctx.strokeStyle = "rgba(226,190,119,.24)"; ctx.lineWidth = Math.max(.7, cellW * .012); ctx.stroke();
-        ctx.strokeStyle = "rgba(255,235,183,.11)"; ctx.lineWidth = Math.max(.6, cellW * .008);
-        ctx.beginPath(); ctx.moveTo(x + grain * 2, y + grain * 2); ctx.lineTo(x + cellW * .34, y + grain * 2); ctx.lineTo(x + grain * 2, y + cellH * .3); ctx.stroke();
-        // Small mineral flecks are deterministic, avoiding frame-to-frame noise.
-        ctx.fillStyle = "rgba(220,190,135,.12)";
-        for (let k = 0; k < 3; k++) {
-          const fx = x + cellW * (((row * 7 + col * 11 + k * 13) % 19) + 1) / 21;
-          const fy = y + cellH * (((row * 5 + col * 3 + k * 7) % 17) + 1) / 19;
-          ctx.fillRect(fx, fy, grain, grain);
+      // Carved temple floor: layered basalt, mineral seams, relief and inset sockets.
+      const slab=ctx.createLinearGradient(0,0,width,height);
+      slab.addColorStop(0,"#526052"); slab.addColorStop(.12,"#263b38"); slab.addColorStop(.48,"#101c20"); slab.addColorStop(.82,"#17201d"); slab.addColorStop(1,"#49321d");
+      ctx.fillStyle=slab; ctx.fillRect(0,0,width,height);
+      const edge=ctx.createLinearGradient(0,0,width,height);
+      edge.addColorStop(0,"rgba(244,211,143,.34)"); edge.addColorStop(.2,"rgba(5,9,11,.1)"); edge.addColorStop(.8,"rgba(0,0,0,.2)"); edge.addColorStop(1,"rgba(235,184,94,.24)");
+      ctx.strokeStyle=edge; ctx.lineWidth=Math.max(2,width*.018); ctx.strokeRect(width*.012,height*.012,width*.976,height*.976);
+      // Broad stone courses and subtle diagonal mineral veins.
+      ctx.save(); ctx.globalAlpha=.22; ctx.strokeStyle="#d6bd86"; ctx.lineWidth=Math.max(.5,width*.002);
+      for(let k=1;k<6;k++){const yy=height*k/6;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(width,yy+Math.sin(k*2.4)*height*.012);ctx.stroke();}
+      ctx.restore();
+      const grain=Math.max(.7,width/220);
+      for(let row=0;row<rows;row++) for(let col=0;col<cols;col++){
+        const x=col*cellW,y=row*cellH,pad=Math.max(1,cellW*.035),w=cellW-pad*2,h=cellH-pad*2,r=Math.max(2,cellW*.085);
+        const stone=ctx.createLinearGradient(x,y,x+cellW,y+cellH);
+        stone.addColorStop(0,(row+col)%2?"#34413a":"#26322f");
+        stone.addColorStop(.42,(row+col)%2?"#1b2828":"#172225");
+        stone.addColorStop(1,"#080f14");
+        ctx.fillStyle=stone;ctx.beginPath();ctx.roundRect(x+pad,y+pad,w,h,r);ctx.fill();
+        // Recessed socket lip and multi-level chiseled bevel.
+        ctx.strokeStyle="rgba(0,0,0,.92)";ctx.lineWidth=Math.max(1.4,cellW*.045);ctx.stroke();
+        const bevel=ctx.createLinearGradient(x+pad,y+pad,x+cellW-pad,y+cellH-pad);
+        bevel.addColorStop(0,"rgba(238,211,151,.46)");bevel.addColorStop(.28,"rgba(196,165,106,.12)");bevel.addColorStop(.72,"rgba(0,0,0,.12)");bevel.addColorStop(1,"rgba(0,0,0,.8)");
+        ctx.strokeStyle=bevel;ctx.lineWidth=Math.max(.8,cellW*.025);ctx.stroke();
+        ctx.strokeStyle="rgba(223,205,160,.13)";ctx.lineWidth=Math.max(.55,cellW*.009);
+        ctx.beginPath();ctx.roundRect(x+pad*2.2,y+pad*2.2,w-pad*2.4,h-pad*2.4,r*.7);ctx.stroke();
+        // Corner glyph cuts, tiny chisel scars and stable mineral grains.
+        ctx.strokeStyle="rgba(231,197,126,.24)";ctx.lineWidth=Math.max(.55,cellW*.009);
+        const arm=cellW*.12;
+        for(const sx of [-1,1])for(const sy of [-1,1]){
+          const px=x+cellW*.5+sx*cellW*.34,py=y+cellH*.5+sy*cellH*.34;
+          ctx.beginPath();ctx.moveTo(px-sx*arm,py);ctx.lineTo(px,py);ctx.lineTo(px,py-sy*arm);ctx.stroke();
         }
+        ctx.fillStyle="rgba(224,190,127,.16)";
+        for(let k=0;k<5;k++){
+          const fx=x+cellW*((((row*17+col*11+k*7)%29)+1)/31);
+          const fy=y+cellH*((((row*13+col*19+k*5)%23)+1)/25);
+          ctx.fillRect(fx,fy,grain*(k%2?1:.6),grain*(k%2?1:.6));
+        }
+        // A restrained central sun-stone relief remains visible around the gem.
+        ctx.save();ctx.translate(x+cellW*.5,y+cellH*.5);ctx.globalAlpha=.11;
+        ctx.strokeStyle="#e5c783";ctx.lineWidth=Math.max(.6,cellW*.012);
+        ctx.beginPath();ctx.moveTo(0,-cellH*.27);ctx.lineTo(cellW*.12,0);ctx.lineTo(0,cellH*.27);ctx.lineTo(-cellW*.12,0);ctx.closePath();ctx.stroke();
+        ctx.restore();
       }
-      ctx.save();
-      ctx.strokeStyle = "rgba(246, 208, 116, .18)";
-      ctx.lineWidth = Math.max(1, width * .006);
-      const inset = width * .025, arm = width * .09;
-      for (const [x, y, sx, sy] of [[inset,inset,1,1],[width-inset,inset,-1,1],[inset,height-inset,1,-1],[width-inset,height-inset,-1,-1]]) {
-        ctx.beginPath();
-        ctx.moveTo(x + sx * arm, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * arm);
-        ctx.moveTo(x + sx * arm * .62, y + sy * arm * .28);
-        ctx.lineTo(x + sx * arm * .28, y + sy * arm * .28);
-        ctx.lineTo(x + sx * arm * .28, y + sy * arm * .62);
-        ctx.stroke();
+      // Outer temple inscription: stepped fret motif on all four sides.
+      ctx.save();ctx.strokeStyle="rgba(244,207,126,.32)";ctx.lineWidth=Math.max(.8,width*.004);
+      const inset=width*.018,step=width*.045;
+      for(let k=0;k<4;k++){
+        const d=inset+k*step;
+        ctx.beginPath();ctx.moveTo(d,d+step);ctx.lineTo(d,d);ctx.lineTo(d+step,d);ctx.moveTo(width-d-step,d);ctx.lineTo(width-d,d);ctx.lineTo(width-d,d+step);
+        ctx.moveTo(d,height-d-step);ctx.lineTo(d,height-d);ctx.lineTo(d+step,height-d);ctx.moveTo(width-d-step,height-d);ctx.lineTo(width-d,height-d);ctx.lineTo(width-d,height-d-step);ctx.stroke();
       }
       ctx.restore();
       for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
