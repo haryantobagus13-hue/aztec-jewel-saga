@@ -370,10 +370,33 @@ class AztecBoardController {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.translate(this.shake.offsetX, this.shake.offsetY);
+      // Latar papan batu kuil: gradasi obsidian, kisi emas redup, dan ukiran sudut.
+      const templeBg = ctx.createLinearGradient(0, 0, width, height);
+      templeBg.addColorStop(0, "#273027");
+      templeBg.addColorStop(.48, "#111a18");
+      templeBg.addColorStop(1, "#241b12");
+      ctx.fillStyle = templeBg;
+      ctx.fillRect(0, 0, width, height);
       for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-        ctx.fillStyle = (row + col) % 2 === 0 ? "#181e2b" : "#131823";
+        ctx.fillStyle = (row + col) % 2 === 0 ? "rgba(8, 13, 14, .34)" : "rgba(38, 32, 21, .25)";
         ctx.fillRect(col * cellW, row * cellH, cellW + .5, cellH + .5);
+        ctx.strokeStyle = "rgba(220, 174, 83, .10)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(col * cellW + .5, row * cellH + .5, cellW - 1, cellH - 1);
       }
+      ctx.save();
+      ctx.strokeStyle = "rgba(246, 208, 116, .18)";
+      ctx.lineWidth = Math.max(1, width * .006);
+      const inset = width * .025, arm = width * .09;
+      for (const [x, y, sx, sy] of [[inset,inset,1,1],[width-inset,inset,-1,1],[inset,height-inset,1,-1],[width-inset,height-inset,-1,-1]]) {
+        ctx.beginPath();
+        ctx.moveTo(x + sx * arm, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * arm);
+        ctx.moveTo(x + sx * arm * .62, y + sy * arm * .28);
+        ctx.lineTo(x + sx * arm * .28, y + sy * arm * .28);
+        ctx.lineTo(x + sx * arm * .28, y + sy * arm * .62);
+        ctx.stroke();
+      }
+      ctx.restore();
       for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
         const tile = this.board[row]?.[col];
         if (tile) this.sprites.drawGem(ctx, tile, tile.x * cellW, tile.y * cellH, Math.min(cellW, cellH), tile.scaleX, tile.scaleY, this.selected?.row === row && this.selected?.col === col);
