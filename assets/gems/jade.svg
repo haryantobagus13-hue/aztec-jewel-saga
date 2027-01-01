@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5ffe0"/><stop offset=".48" stop-color="#28c98b"/><stop offset="1" stop-color="#075b43"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9df"/><stop offset=".45" stop-color="#b5ffe0"/><stop offset="1" stop-color="#3c2112"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="16"/></filter>
+ <clipPath id="clip"><path d="M256 48 L420 142 L420 370 L256 464 L92 370 L92 142 Z"/></clipPath>
+</defs>
+<ellipse cx="256" cy="458" rx="164" ry="26" fill="#000" opacity=".55" filter="url(#shadow)"/>
+<path d="M256 48 L420 142 L420 370 L256 464 L92 370 L92 142 Z" transform="translate(0 12)" fill="#000" opacity=".5"/>
+<path d="M256 48 L420 142 L420 370 L256 464 L92 370 L92 142 Z" fill="url(#body)" stroke="#321f17" stroke-width="28" stroke-linejoin="round"/>
+<g clip-path="url(#clip)"><path d="M256 48 L256 256 L92 142 Z" fill="#b5ffe0" opacity="0.82"/><path d="M256 48 L420 142 L256 256 Z" fill="#28c98b" opacity="0.58"/><path d="M92 142 L256 256 L92 370 Z" fill="#075b43" opacity="0.82"/><path d="M420 142 L420 370 L256 256 Z" fill="#b5ffe0" opacity="0.58"/><path d="M92 370 L256 256 L256 464 Z" fill="#28c98b" opacity="0.82"/><path d="M420 370 L256 464 L256 256 Z" fill="#075b43" opacity="0.58"/>
+ <path d="M256 48L256 464 M92 142L420 370 M420 142L92 370" stroke="#fff" stroke-opacity=".18" stroke-width="7" fill="none"/>
+ <path d="<path d="M125 150L256 92L387 150 M125 370L256 430L387 370" />" stroke="#fff7d8" stroke-opacity=".28" stroke-width="9" fill="none" stroke-linecap="round"/>
+</g>
+<path d="M256 48 L420 142 L420 370 L256 464 L92 370 L92 142 Z" fill="none" stroke="url(#edge)" stroke-width="15" stroke-linejoin="round"/>
+<path d="M142 126Q210 70 270 92" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="18" stroke-linecap="round"/>
+<path d="M128 160Q145 126 177 112" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="7" stroke-linecap="round"/>
+<g fill="none" stroke="#fff5d5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".94"><path d="M174 174H338V338H174Z M210 210H302V302H210Z M238 238H274V274H238Z"/></g>
+<g fill="none" stroke="#28190e" stroke-opacity=".45" stroke-width="5"><path d="M174 174H338V338H174Z M210 210H302V302H210Z M238 238H274V274H238Z"/></g>
+</svg>
