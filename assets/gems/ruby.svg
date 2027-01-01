@@ -10,7 +10,7 @@
 <path d="M256 40 L430 178 L370 438 L142 438 L82 178 Z" fill="url(#body)" stroke="#321f17" stroke-width="28" stroke-linejoin="round"/>
 <g clip-path="url(#clip)"><path d="M256 40 L256 246 L82 178 Z" fill="#ffc0c9" opacity="0.82"/><path d="M256 40 L430 178 L256 246 Z" fill="#e54862" opacity="0.58"/><path d="M82 178 L142 438 L256 246 Z" fill="#650d27" opacity="0.82"/><path d="M430 178 L370 438 L256 246 Z" fill="#ffc0c9" opacity="0.58"/><path d="M142 438 L256 464 L256 246 Z" fill="#e54862" opacity="0.82"/><path d="M370 438 L256 464 L256 246 Z" fill="#650d27" opacity="0.58"/>
  <path d="M256 48L256 464 M92 142L420 370 M420 142L92 370" stroke="#fff" stroke-opacity=".18" stroke-width="7" fill="none"/>
- <path d="<path d="M110 178L256 246L402 178 M142 438L256 356L370 438"/>" stroke="#fff7d8" stroke-opacity=".28" stroke-width="9" fill="none" stroke-linecap="round"/>
+ <path d="M110 178L256 246L402 178 M142 438L256 356L370 438" stroke="#fff7d8" stroke-opacity=".28" stroke-width="9" fill="none" stroke-linecap="round"/>
 </g>
 <path d="M256 40 L430 178 L370 438 L142 438 L82 178 Z" fill="none" stroke="url(#edge)" stroke-width="15" stroke-linejoin="round"/>
 <path d="M142 126Q210 70 270 92" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="18" stroke-linecap="round"/>
