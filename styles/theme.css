@@ -144,3 +144,13 @@ html, body {
 #screen-gameplay .board-frame { border:4px solid #c69a46; outline:1px solid rgba(255,232,166,.42); background:linear-gradient(135deg,#302719,#0b0d11 45%,#342817); box-shadow:0 0 0 3px #4b3515,0 16px 36px rgba(0,0,0,.8),inset 0 0 0 2px rgba(255,231,160,.12); }
 #screen-gameplay .game-controls .game-control.active { outline:2px solid #fff0a8; filter:brightness(1.18); box-shadow:0 0 14px rgba(255,210,92,.45); }
 @media (max-height:650px) { .temple-header { padding:7px; gap:5px; }.temple-title { font-size:13px; padding-bottom:2px; }.target-meter { height:14px; } }
+
+
+/* Lapisan efek WebGL opsional; interaksi tetap ditangani game-canvas. */
+.board-frame { position: relative; isolation: isolate; }
+#webgl-fx-canvas {
+  position: absolute; inset: 5px; z-index: 2;
+  width: calc(100% - 10px); height: calc(100% - 10px);
+  display: block; pointer-events: none; border-radius: 11px;
+}
+#game-canvas { position: relative; z-index: 1; }
