@@ -139,6 +139,10 @@ class AztecBoardController {
           for (let row = 0; row < this.board.length; row++) for (let col = 0; col < this.board[0].length; col++) toClear.add(`${row},${col}`);
         } else if (first.special === "prism" || second.special === "prism") {
           const targetType = first.special === "prism" ? second.type : first.type;
+          // Retype the swapped Prism before expansion so it clears the selected color,
+          // not the Prism's previous color as well.
+          if (first.special === "prism") first.type = targetType;
+          if (second.special === "prism") second.type = targetType;
           for (let row = 0; row < this.board.length; row++) for (let col = 0; col < this.board[0].length; col++) {
             if (this.board[row][col]?.type === targetType) toClear.add(`${row},${col}`);
           }
