@@ -10,7 +10,7 @@
 <path d="M256 34 L310 118 L410 92 L390 194 L468 256 L390 318 L410 420 L310 394 L256 478 L202 394 L102 420 L122 318 L44 256 L122 194 L102 92 L202 118 Z" fill="url(#body)" stroke="#321f17" stroke-width="28" stroke-linejoin="round"/>
 <g clip-path="url(#clip)"><path d="M256 34L256 256L122 194Z" fill="#ffe0b2" opacity="0.82"/><path d="M256 34L390 194L256 256Z" fill="#ed7c2c" opacity="0.58"/><path d="M390 194L468 256L256 256Z" fill="#70260a" opacity="0.82"/><path d="M468 256L390 318L256 256Z" fill="#ffe0b2" opacity="0.58"/><path d="M390 318L256 478L256 256Z" fill="#ed7c2c" opacity="0.82"/><path d="M256 478L122 318L256 256Z" fill="#70260a" opacity="0.58"/><path d="M122 318L44 256L256 256Z" fill="#ffe0b2" opacity="0.82"/><path d="M44 256L122 194L256 256Z" fill="#ed7c2c" opacity="0.58"/>
  <path d="M256 48L256 464 M92 142L420 370 M420 142L92 370" stroke="#fff" stroke-opacity=".18" stroke-width="7" fill="none"/>
- <path d="<path d="M256 82V430 M82 256H430 M132 132L380 380 M380 132L132 380"/>" stroke="#fff7d8" stroke-opacity=".28" stroke-width="9" fill="none" stroke-linecap="round"/>
+ <path d="M256 82V430 M82 256H430 M132 132L380 380 M380 132L132 380" stroke="#fff7d8" stroke-opacity=".28" stroke-width="9" fill="none" stroke-linecap="round"/>
 </g>
 <path d="M256 34 L310 118 L410 92 L390 194 L468 256 L390 318 L410 420 L310 394 L256 478 L202 394 L102 420 L122 318 L44 256 L122 194 L102 92 L202 118 Z" fill="none" stroke="url(#edge)" stroke-width="15" stroke-linejoin="round"/>
 <path d="M142 126Q210 70 270 92" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="18" stroke-linecap="round"/>
