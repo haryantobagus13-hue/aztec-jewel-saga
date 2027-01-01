@@ -130,3 +130,17 @@ html, body {
   #screen-gameplay .board-frame { max-height: 48dvh; }
   .game-controls .game-control { min-height: 36px; }
 }
+
+
+/* Temple HUD: gold-carved frame, target progress and stone details */
+.temple-header { display:flex; flex-direction:column; gap:8px; position:relative; padding:10px 10px 12px; border:1px solid rgba(246,208,116,.58); border-radius:15px; background:linear-gradient(145deg,rgba(76,57,28,.88),rgba(18,19,19,.96) 58%,rgba(10,12,15,.98)); box-shadow:inset 0 1px 0 rgba(255,239,190,.22),0 8px 20px rgba(0,0,0,.45); }
+.temple-header:before,.temple-header:after { content:""; position:absolute; width:24px; height:5px; border-top:2px solid var(--gold-bright); border-bottom:1px solid rgba(246,208,116,.45); top:7px; }
+.temple-header:before { left:9px; transform:skewX(-35deg); }.temple-header:after { right:9px; transform:skewX(35deg); }
+.temple-title { text-align:center; color:var(--gold-bright); font-size:clamp(13px,3.8vw,17px); font-weight:950; letter-spacing:.18em; text-shadow:0 2px 8px #000,0 0 14px rgba(246,208,116,.28); padding:2px 24px 5px; }
+.temple-header .hud-top { margin-top:1px; }
+.target-meter { position:relative; height:17px; overflow:hidden; border-radius:999px; border:1px solid #b98a37; background:linear-gradient(180deg,#090a0b,#292014); box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,230,160,.16); }
+.target-meter-fill { width:0%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#916017,#dba63c 55%,#fff0a8); box-shadow:0 0 12px rgba(255,204,91,.48); transition:width .24s ease-out; }
+.target-meter-label { position:absolute; inset:0; display:grid; place-items:center; color:#fff8e4; font-size:10px; font-weight:900; text-shadow:0 1px 3px #000; }
+#screen-gameplay .board-frame { border:4px solid #c69a46; outline:1px solid rgba(255,232,166,.42); background:linear-gradient(135deg,#302719,#0b0d11 45%,#342817); box-shadow:0 0 0 3px #4b3515,0 16px 36px rgba(0,0,0,.8),inset 0 0 0 2px rgba(255,231,160,.12); }
+#screen-gameplay .game-controls .game-control.active { outline:2px solid #fff0a8; filter:brightness(1.18); box-shadow:0 0 14px rgba(255,210,92,.45); }
+@media (max-height:650px) { .temple-header { padding:7px; gap:5px; }.temple-title { font-size:13px; padding-bottom:2px; }.target-meter { height:14px; } }
