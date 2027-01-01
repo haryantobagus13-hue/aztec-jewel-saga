@@ -1,14 +1,9 @@
-import { navigateTo, readProgress, writeProgress, setActiveLevel } from "./menu.js";
+import { navigateTo, readProgress, writeProgress, setActiveLevel, loadLevelsData } from "./menu.js";
 
 let levelsCache = [];
 
 async function getLevelConfig(levelNumber) {
-  if (!levelsCache.length) {
-    const response = await fetch(new URL("../../data/levels.json", import.meta.url));
-    if (!response.ok) throw new Error("Tidak dapat membaca data level.");
-    const data = await response.json();
-    levelsCache = Array.isArray(data.levels) ? data.levels : [];
-  }
+  if (!levelsCache.length) levelsCache = await loadLevelsData();
   return levelsCache.find(item => Number(item.level) === Number(levelNumber)) || null;
 }
 
