@@ -1,6 +1,8 @@
 import { DEFAULT_GEMS, createBoard, hasValidMove, isAdjacent, swapBoardTiles } from "../engine/grid.js";
 import { findMatches, planMatchResolution } from "../engine/match.js";
 import { expandSpecialClears, applyGravityAndRefill } from "../engine/cascade.js";
+import { findValidHint, collectHammerCells, collectRowBlastCells } from "../engine/booster.js";
+import { loadSave, writeSave, showScreen } from "../screens/nav.js";
 import { SpriteAtlas } from "./sprites.js";
 import { ParticlePool } from "./particles.js";
 import { ScreenShake } from "./shake.js";
@@ -18,6 +20,8 @@ class AztecBoardController {
     this.level = null; this.board = []; this.score = 0; this.movesLeft = 0;
     this.selected = null; this.pointerStart = null; this.busy = false; this.gameEnded = false;
     this.lastTime = 0; this.dpr = 1; this.size = 360; this.endTimer = null;
+    this.boosterMode = null; this.boosterInventory = loadSave().boosters || { hammer: 2, rowBlast: 2 };
+    this.hint = null; this.hintTimer = null; this.paused = false;
     window.addEventListener("resize", () => this._resize());
     window.addEventListener("orientationchange", () => setTimeout(() => this._resize(), 100));
     window.addEventListener("aztec:screen", event => {
@@ -29,6 +33,12 @@ class AztecBoardController {
       if (config && typeof config === "object") this.startLevel(config);
     });
     this.canvas?.addEventListener("pointerdown", event => this._onDown(event));
+    document.getElementById("booster-hammer")?.addEventListener("click", () => this._armBooster("hammer"));
+    document.getElementById("booster-row")?.addEventListener("click", () => this._armBooster("rowBlast"));
+    document.getElementById("game-restart")?.addEventListener("click", () => { if (this.level) window.dispatchEvent(new CustomEvent("aztec:level-start", { detail: { ...this.level } })); });
+    document.getElementById("game-map")?.addEventListener("click", () => { this._clearHint(); this.boosterMode = null; showScreen("screen-map"); window.dispatchEvent(new CustomEvent("aztec:map-open", { detail: { focusLevel: this.level?.level } })); });
+    document.getElementById("game-pause")?.addEventListener("click", () => this._setPaused(true));
+    document.getElementById("game-resume")?.addEventListener("click", () => this._setPaused(false));
     this.canvas?.addEventListener("pointerup", event => this._onUp(event));
     this.canvas?.addEventListener("pointercancel", () => { this.pointerStart = null; });
     this._resize();
@@ -53,10 +63,89 @@ class AztecBoardController {
     this.score = 0; this.movesLeft = Math.max(1, Number(level.moves) || 20);
     this.selected = null; this.pointerStart = null; this.busy = false; this.gameEnded = false;
     this.particles = new ParticlePool();
+    this.boosterMode = null; this.paused = false; this._clearHint();
+    document.getElementById("game-pause-overlay")?.setAttribute("hidden", "");
+    this.boosterInventory = loadSave().boosters || { hammer: 2, rowBlast: 2 };
+    this._syncBoosterHud();
     this.board = createBoard(Number(level.rows), Number(level.cols), this.gemTypes);
     this._ensurePlayableBoard(false);
     this._syncHud();
     requestAnimationFrame(() => this._resize());
+    this._scheduleHint();
+  }
+
+  _syncBoosterHud() {
+    const hammer = document.getElementById("hammer-count");
+    const row = document.getElementById("rowblast-count");
+    const hammerButton = document.getElementById("booster-hammer");
+    const rowButton = document.getElementById("booster-row");
+    if (hammer) hammer.textContent = String(this.boosterInventory.hammer ?? 0);
+    if (row) row.textContent = String(this.boosterInventory.rowBlast ?? 0);
+    if (hammerButton) hammerButton.disabled = !(this.boosterInventory.hammer > 0) || this.gameEnded;
+    if (rowButton) rowButton.disabled = !(this.boosterInventory.rowBlast > 0) || this.gameEnded;
+  }
+
+  _clearHint() {
+    if (this.hintTimer) clearTimeout(this.hintTimer);
+    this.hintTimer = null; this.hint = null;
+  }
+
+  _scheduleHint() {
+    this._clearHint();
+    if (!this.level || this.gameEnded || this.paused) return;
+    this.hintTimer = setTimeout(() => {
+      if (this.busy || this.gameEnded || this.paused || this.boosterMode) return;
+      this.hint = findValidHint(this.board);
+    }, 3500);
+  }
+
+  _armBooster(type) {
+    if (this.busy || this.gameEnded || this.paused || !this.level) return;
+    if (!(this.boosterInventory[type] > 0)) return;
+    this._clearHint();
+    this.boosterMode = this.boosterMode === type ? null : type;
+    const label = this.boosterMode === "hammer" ? "PILIH PERMATA" : this.boosterMode === "rowBlast" ? "PILIH BARIS" : "";
+    if (label) this.particles.spawnPopup(this.size / 2, this.size / 2, label, "#ffe6a4");
+  }
+
+  _setPaused(paused) {
+    this.paused = Boolean(paused);
+    const overlay = document.getElementById("game-pause-overlay");
+    if (overlay) overlay.hidden = !this.paused;
+    if (this.paused) this._clearHint(); else this._scheduleHint();
+  }
+
+  async _applyBooster(cell) {
+    const type = this.boosterMode;
+    if (!type || this.busy || this.gameEnded) return;
+    this.boosterMode = null;
+    this.busy = true;
+    const clear = type === "hammer"
+      ? collectHammerCells(this.board, cell.row, cell.col)
+      : collectRowBlastCells(this.board, cell.row);
+    if (!clear.size) { this.busy = false; this._scheduleHint(); return; }
+    this.boosterInventory[type] = Math.max(0, (this.boosterInventory[type] || 0) - 1);
+    const save = loadSave(); save.boosters = { ...this.boosterInventory }; writeSave(save);
+    this._syncBoosterHud();
+    const expanded = expandSpecialClears(this.board, clear);
+    const cellSize = this.size / this.board[0].length;
+    let gained = expanded.size * 60;
+    for (const key of expanded) {
+      const [row, col] = key.split(",").map(Number), tile = this.board[row]?.[col];
+      if (!tile) continue;
+      this.particles.spawnBurst((col + .5) * cellSize, (row + .5) * cellSize, tile.type, 14);
+      if (tile.special) gained += 180;
+    }
+    this.score += gained;
+    this.particles.spawnPopup(this.size / 2, this.size / 2, `+${gained}`, "#ffe6a4");
+    window.dispatchEvent(new CustomEvent("aztec:sfx", { detail: { type: "special" } }));
+    this._syncHud();
+    await wait(130);
+    applyGravityAndRefill(this.board, expanded, [], this.gemTypes);
+    await wait(320);
+    this.busy = false;
+    if (this.score >= Number(this.level?.targetScore || Infinity)) this._finishLevel(true);
+    else { this._ensurePlayableBoard(true); this._scheduleHint(); }
   }
 
   _syncHud() {
@@ -79,14 +168,16 @@ class AztecBoardController {
   }
 
   _onDown(event) {
-    if (this.busy || this.gameEnded || !this.board.length || !this.canvas) return;
+    if (this.busy || this.gameEnded || this.paused || !this.board.length || !this.canvas) return;
+    this._clearHint();
     if (this.canvas.setPointerCapture) this.canvas.setPointerCapture(event.pointerId);
     const cell = this._cell(event);
+    if (cell && this.boosterMode) { this.pointerStart = null; this._applyBooster(cell); return; }
     if (cell) this.pointerStart = { ...cell, px: event.clientX, py: event.clientY };
   }
 
   _onUp(event) {
-    if (this.busy || this.gameEnded || !this.pointerStart) return;
+    if (this.busy || this.gameEnded || this.paused || !this.pointerStart) return;
     const start = this.pointerStart;
     const dx = event.clientX - start.px, dy = event.clientY - start.py;
     this.pointerStart = null;
@@ -104,10 +195,12 @@ class AztecBoardController {
     else if (isAdjacent(this.selected, clicked)) {
       const first = this.selected; this.selected = null; this._attemptSwap(first, clicked);
     } else this.selected = clicked;
+    this._scheduleHint();
   }
 
   async _attemptSwap(a, b) {
     if (this.busy || this.gameEnded || !isAdjacent(a, b)) return;
+    this._clearHint();
     this.busy = true;
     const first = this.board[a.row]?.[a.col], second = this.board[b.row]?.[b.col];
     if (!first || !second) { this.busy = false; return; }
@@ -124,6 +217,7 @@ class AztecBoardController {
       window.dispatchEvent(new CustomEvent("aztec:sfx", { detail: { type: "invalid" } }));
       await wait(150);
       this.busy = false;
+      this._scheduleHint();
       return;
     }
 
@@ -198,6 +292,7 @@ class AztecBoardController {
       return;
     }
     this._ensurePlayableBoard(true);
+    this._scheduleHint();
   }
 
   _ensurePlayableBoard(animate = true) {
@@ -230,6 +325,8 @@ class AztecBoardController {
     if (this.gameEnded) return;
     this.gameEnded = true;
     this.busy = true;
+    this._clearHint();
+    this._syncBoosterHud();
     window.dispatchEvent(new CustomEvent("aztec:sfx", { detail: { type: won ? "win" : "lose" } }));
     const detail = { levelNumber: Number(this.level.level), score: this.score, won: Boolean(won) };
     this.endTimer = setTimeout(() => window.dispatchEvent(new CustomEvent("aztec:game-end", { detail })), 320);
@@ -238,7 +335,7 @@ class AztecBoardController {
   _loop(now) {
     const dt = Math.min(.05, (now - (this.lastTime || now)) / 1000);
     this.lastTime = now;
-    this.shake.update(dt); this.particles.update(dt);
+    if (!this.paused) { this.shake.update(dt); this.particles.update(dt); }
     for (const row of this.board) for (const tile of row) {
       if (!tile) continue;
       const previousY = tile.y;
@@ -268,6 +365,13 @@ class AztecBoardController {
         if (tile) this.sprites.drawGem(ctx, tile, tile.x * cellW, tile.y * cellH, Math.min(cellW, cellH), tile.scaleX, tile.scaleY, this.selected?.row === row && this.selected?.col === col);
       }
       this.particles.draw(ctx);
+      if (this.hint && !this.paused) {
+        ctx.save(); ctx.strokeStyle = "#fff2a8"; ctx.lineWidth = 3; ctx.shadowColor = "#ffd45c"; ctx.shadowBlur = 14;
+        for (const point of [this.hint.a, this.hint.b]) {
+          ctx.strokeRect(point.col * cellW + 4, point.row * cellH + 4, cellW - 8, cellH - 8);
+        }
+        ctx.restore();
+      }
       ctx.restore();
     }
     requestAnimationFrame(time => this._loop(time));
