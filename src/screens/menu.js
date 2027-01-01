@@ -1,66 +1,127 @@
-const PROGRESS_KEY = "aztecSagaProgress";
-const SOUND_KEY = "aztecSagaSound";
+const STORAGE_KEY = "aztec_jewel_saga_save_v1";
 
-export function navigateTo(name) {
-  const id = name.startsWith("screen-") ? name : `screen-${name}`;
+const defaultSave = {
+  unlockedLevel: 1,
+  currentLevel: 1,
+  soundEnabled: true,
+  stars: {},
+  bestScores: {}
+};
+
+export function loadSave() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...defaultSave, stars: {}, bestScores: {} };
+    const parsed = JSON.parse(raw);
+    return {
+      unlockedLevel: Math.max(1, Number(parsed.unlockedLevel) || 1),
+      currentLevel: Math.max(1, Number(parsed.currentLevel) || 1),
+      soundEnabled: parsed.soundEnabled !== false,
+      stars: parsed.stars && typeof parsed.stars === "object" ? parsed.stars : {},
+      bestScores: parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {}
+    };
+  } catch (error) {
+    console.warn("Aztec Saga: save tidak dapat dibaca.", error);
+    return { ...defaultSave, stars: {}, bestScores: {} };
+  }
+}
+
+export function writeSave(next) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      ...defaultSave,
+      ...next,
+      unlockedLevel: Math.max(1, Number(next.unlockedLevel) || 1),
+      currentLevel: Math.max(1, Number(next.currentLevel) || 1),
+      soundEnabled: next.soundEnabled !== false,
+      stars: next.stars && typeof next.stars === "object" ? next.stars : {},
+      bestScores: next.bestScores && typeof next.bestScores === "object" ? next.bestScores : {}
+    }));
+    return true;
+  } catch (error) {
+    console.warn("Aztec Saga: save tidak dapat ditulis.", error);
+    return false;
+  }
+}
+
+export function showScreen(screenId) {
+  const id = screenId.startsWith("screen-") ? screenId : `screen-${screenId}`;
   const target = document.getElementById(id);
   if (!target) {
     console.warn(`Aztec Saga: section "${id}" tidak ditemukan.`);
     return false;
   }
-  document.querySelectorAll("#app > .screen").forEach(screen => {
-    screen.classList.remove("active");
-    screen.setAttribute("aria-hidden", "true");
+  document.querySelectorAll(".screen").forEach(element => {
+    element.classList.toggle("active", element.id === id);
+    element.setAttribute("aria-hidden", String(element.id !== id));
   });
-  target.classList.add("active", "aztec-screen");
-  target.setAttribute("aria-hidden", "false");
+  window.dispatchEvent(new CustomEvent("aztec:screen", { detail: { screenId: id } }));
   return true;
 }
 
+export const navigateTo = showScreen;
+
+export async function loadLevelsData() {
+  const response = await fetch(new URL("../../data/levels.json", import.meta.url), { cache: "no-store" });
+  if (!response.ok) throw new Error("Gagal memuat data/levels.json");
+  const data = await response.json();
+  return Array.isArray(data.levels) ? data.levels : [];
+}
+
 export function readProgress() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null");
-    if (saved && typeof saved === "object") {
-      return {
-        unlockedLevel: Math.max(1, Number(saved.unlockedLevel) || 1),
-        activeLevel: Math.max(1, Number(saved.activeLevel) || 1),
-        levels: saved.levels && typeof saved.levels === "object" ? saved.levels : {}
-      };
-    }
-  } catch (error) {
-    console.warn("Aztec Saga: data progres tidak dapat dibaca.", error);
-  }
-  return { unlockedLevel: 1, activeLevel: 1, levels: {} };
+  const save = loadSave();
+  const levelIds = new Set([
+    ...Object.keys(save.stars),
+    ...Object.keys(save.bestScores)
+  ]);
+  const levels = {};
+  levelIds.forEach(level => {
+    levels[level] = {
+      stars: Math.max(0, Math.min(3, Number(save.stars[level]) || 0)),
+      bestScore: Math.max(0, Number(save.bestScores[level]) || 0),
+      completed: Number(save.stars[level]) > 0
+    };
+  });
+  return {
+    unlockedLevel: save.unlockedLevel,
+    activeLevel: save.currentLevel,
+    levels
+  };
 }
 
 export function writeProgress(progress) {
-  try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-    return true;
-  } catch (error) {
-    console.warn("Aztec Saga: data progres tidak dapat disimpan.", error);
-    return false;
-  }
+  const save = loadSave();
+  const stars = { ...save.stars };
+  const bestScores = { ...save.bestScores };
+  Object.entries(progress.levels || {}).forEach(([level, record]) => {
+    stars[level] = Math.max(Number(stars[level]) || 0, Math.min(3, Number(record.stars) || 0));
+    bestScores[level] = Math.max(Number(bestScores[level]) || 0, Number(record.bestScore) || 0);
+  });
+  return writeSave({
+    ...save,
+    unlockedLevel: Math.max(save.unlockedLevel, Number(progress.unlockedLevel) || 1),
+    currentLevel: Math.max(1, Number(progress.activeLevel) || save.currentLevel),
+    stars,
+    bestScores
+  });
 }
 
 export function setActiveLevel(level) {
-  const progress = readProgress();
-  progress.activeLevel = Math.max(1, Number(level) || 1);
-  writeProgress(progress);
-  return progress;
+  const save = loadSave();
+  save.currentLevel = Math.max(1, Number(level) || 1);
+  writeSave(save);
+  return readProgress();
+}
+
+export function setSoundEnabled(enabled) {
+  const save = loadSave();
+  save.soundEnabled = Boolean(enabled);
+  writeSave(save);
+  window.dispatchEvent(new CustomEvent("aztec:sound", { detail: { enabled: save.soundEnabled } }));
 }
 
 export function isSoundEnabled() {
-  return localStorage.getItem(SOUND_KEY) !== "off";
-}
-
-function setSoundEnabled(enabled) {
-  try {
-    localStorage.setItem(SOUND_KEY, enabled ? "on" : "off");
-  } catch (error) {
-    console.warn("Aztec Saga: preferensi suara tidak dapat disimpan.", error);
-  }
-  window.dispatchEvent(new CustomEvent("aztec:sound-change", { detail: { enabled } }));
+  return loadSave().soundEnabled;
 }
 
 export function renderMenu() {
