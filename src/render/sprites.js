@@ -14,7 +14,7 @@ export class SpriteAtlas {
       const img = new Image();
       img.onload = () => this.images.set(t, img);
       img.onerror = () => {};
-      img.src = `./assets/gems/${t}.png`;
+      img.src = `./assets/gems/${t}.png?v=5`;
     }
   }
 
