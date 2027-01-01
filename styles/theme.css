@@ -148,9 +148,9 @@ html, body {
 
 /* Lapisan efek WebGL opsional; interaksi tetap ditangani game-canvas. */
 .board-frame { position: relative; isolation: isolate; }
+#game-canvas { position: relative; z-index: 1; }
 #webgl-fx-canvas {
   position: absolute; inset: 5px; z-index: 2;
   width: calc(100% - 10px); height: calc(100% - 10px);
   display: block; pointer-events: none; border-radius: 11px;
 }
-#game-canvas { position: relative; z-index: 1; }
