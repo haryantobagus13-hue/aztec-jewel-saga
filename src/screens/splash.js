@@ -1,4 +1,4 @@
-import { renderMenu } from "./menu.js";
+import { renderMenu, navigateTo } from "./menu.js";
 import { renderMap } from "./map.js";
 import { renderResult } from "./result.js";
 
@@ -49,7 +49,8 @@ function installSagaStyles() {
     .az-node-stars{font-size:16px;letter-spacing:2px;color:#f4cb6d;margin-top:4px;text-shadow:0 0 8px #e9b74a66}
     .az-node-stars .empty{color:#4b4a45}
     .az-map-bottom{position:relative;z-index:2;padding:10px 22px 24px;background:linear-gradient(transparent,#080b10 35%)}
-    .az-level-modal[hidden]{display:none}\n    .az-level-modal{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:22px;background:#020407bd;backdrop-filter:blur(8px)}
+    .az-level-modal[hidden]{display:none}
+    .az-level-modal{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:22px;background:#020407bd;backdrop-filter:blur(8px)}
     .az-level-card{width:100%;max-width:320px;padding:27px 23px 22px;text-align:center;border:1px solid #c9a35e;border-radius:12px;background:linear-gradient(145deg,#29313a,#10151b 65%);box-shadow:0 24px 60px #000d,inset 0 0 28px #d6ad6010}
     .az-level-card h3{font:700 23px Georgia,serif;color:#f0d18c;margin:8px 0 18px}
     .az-level-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px}
@@ -80,20 +81,6 @@ function getScreen(name) {
   return document.getElementById(id);
 }
 
-export function navigateTo(name) {
-  const target = getScreen(name);
-  if (!target) {
-    console.warn(`Aztec Saga: section "${name}" tidak ditemukan.`);
-    return false;
-  }
-  document.querySelectorAll("#app > .screen").forEach(screen => {
-    screen.classList.remove("active");
-    screen.setAttribute("aria-hidden", "true");
-  });
-  target.classList.add("active", "aztec-screen");
-  target.setAttribute("aria-hidden", "false");
-  return true;
-}
 
 function makeSigil() {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 62 22 82 18 78 39 95 50 78 61 82 82 61 78 50 95 39 78 18 82 22 61 5 50 22 39 18 18 39 22Z" fill="none" stroke="#e7c477" stroke-width="2"/><path d="M50 20 58 39 78 50 58 61 50 80 42 61 22 50 42 39Z" fill="#d7ad5c" fill-opacity=".16" stroke="#f3d99b" stroke-width="1.5"/><circle cx="50" cy="50" r="8" fill="#f2d18a"/><path d="M50 1v13M50 86v13M1 50h13M86 50h13" stroke="#e7c477" stroke-width="2"/></svg>`;
