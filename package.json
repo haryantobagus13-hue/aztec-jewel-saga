@@ -1,0 +1,11 @@
+{
+  "name": "aztec-jewel-saga",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:gems": "node tools/generate-gems.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.3"
+  }
+}
