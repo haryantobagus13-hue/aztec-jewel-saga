@@ -3,7 +3,7 @@ import { findMatches, planMatchResolution } from "../engine/match.js";
 import { expandSpecialClears, applyGravityAndRefill } from "../engine/cascade.js";
 import { findValidHint, collectHammerCells, collectRowBlastCells } from "../engine/booster.js";
 import { loadSave, writeSave, showScreen } from "../screens/nav.js";
-import { SpriteAtlas } from "./sprites.js?v=9";
+import { SpriteAtlas } from "./sprites.js?v=10";
 import { ParticlePool } from "./particles.js";
 import { ScreenShake } from "./shake.js";
 import { updateTargetMeter } from "./hud-meter.js";
