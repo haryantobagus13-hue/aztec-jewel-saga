@@ -6,6 +6,7 @@ import { loadSave, writeSave, showScreen } from "../screens/nav.js";
 import { SpriteAtlas } from "./sprites.js";
 import { ParticlePool } from "./particles.js";
 import { ScreenShake } from "./shake.js";
+import { updateTargetMeter } from "./hud-meter.js";
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -64,6 +65,10 @@ class AztecBoardController {
     this.selected = null; this.pointerStart = null; this.busy = false; this.gameEnded = false;
     this.particles = new ParticlePool();
     this.boosterMode = null; this.paused = false; this._clearHint();
+    document.getElementById("booster-hammer")?.classList.remove("active");
+    document.getElementById("booster-row")?.classList.remove("active");
+    document.getElementById("booster-hammer")?.setAttribute("aria-pressed", "false");
+    document.getElementById("booster-row")?.setAttribute("aria-pressed", "false");
     document.getElementById("game-pause-overlay")?.setAttribute("hidden", "");
     this.boosterInventory = loadSave().boosters || { hammer: 2, rowBlast: 2 };
     this._syncBoosterHud();
@@ -105,6 +110,10 @@ class AztecBoardController {
     this._clearHint();
     this.boosterMode = this.boosterMode === type ? null : type;
     const label = this.boosterMode === "hammer" ? "PILIH PERMATA" : this.boosterMode === "rowBlast" ? "PILIH BARIS" : "";
+    document.getElementById("booster-hammer")?.classList.toggle("active", this.boosterMode === "hammer");
+    document.getElementById("booster-row")?.classList.toggle("active", this.boosterMode === "rowBlast");
+    document.getElementById("booster-hammer")?.setAttribute("aria-pressed", String(this.boosterMode === "hammer"));
+    document.getElementById("booster-row")?.setAttribute("aria-pressed", String(this.boosterMode === "rowBlast"));
     if (label) this.particles.spawnPopup(this.size / 2, this.size / 2, label, "#ffe6a4");
   }
 
@@ -119,6 +128,10 @@ class AztecBoardController {
     const type = this.boosterMode;
     if (!type || this.busy || this.gameEnded) return;
     this.boosterMode = null;
+    document.getElementById("booster-hammer")?.classList.remove("active");
+    document.getElementById("booster-row")?.classList.remove("active");
+    document.getElementById("booster-hammer")?.setAttribute("aria-pressed", "false");
+    document.getElementById("booster-row")?.setAttribute("aria-pressed", "false");
     this.busy = true;
     const clear = type === "hammer"
       ? collectHammerCells(this.board, cell.row, cell.col)
@@ -155,6 +168,7 @@ class AztecBoardController {
     if (score) score.textContent = this.score.toLocaleString("id-ID");
     if (moves) moves.textContent = String(this.movesLeft);
     if (target && this.level) target.textContent = Number(this.level.targetScore).toLocaleString("id-ID");
+    updateTargetMeter(this.score, this.level?.targetScore);
   }
 
   _cell(event) {
