@@ -1,15 +1,11 @@
-import { navigateTo, readProgress, setActiveLevel } from "./menu.js";
+import { navigateTo, readProgress, setActiveLevel, loadLevelsData } from "./menu.js";
 
 let levelData = [];
 let mapReady = false;
 
 async function loadLevels() {
   if (levelData.length) return levelData;
-  const url = new URL("../../data/levels.json", import.meta.url);
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Gagal memuat levels.json (${response.status}).`);
-  const data = await response.json();
-  levelData = Array.isArray(data.levels) ? data.levels : [];
+  levelData = await loadLevelsData();
   return levelData;
 }
 
