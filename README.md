@@ -272,3 +272,16 @@ Perubahan SVG sebelumnya **belum menghasilkan perubahan desain gameplay yang ber
 - **Verifikasi:** perubahan di-commit ke `main`; kontrak `drawGem` dan argumen parity dipertahankan. Belum dijalankan pada browser/HP; kualitas visual, kompatibilitas Canvas API, dan frame pacing masih menunggu pengujian nyata.
 - **Sisa pekerjaan:** menu/map/result masih memakai runtime-injected CSS lama; HUD gameplay dan latar layar masih perlu art direction terpadu; board saat ini masih procedural Canvas dan belum menggunakan texture asset produksi.
 - **Checkpoint berikutnya:** konsolidasikan runtime CSS layar splash/menu/map/result, lalu implementasikan backdrop kuil berlapis dan VFX material. Jalankan uji visual di HP sebelum menyatakan tahap selesai.
+
+
+## Checkpoint Crystal Readability dan Optimasi Mobile
+
+- **Masukan pengujian HP:** versi sebelumnya lebih baik, tetapi permata terlalu ramai/kontras dan browser terasa lag.
+- **Arah visual:** enam tipe kristal disederhanakan menjadi bidang faset besar dengan pantulan lebar, warna lebih lembut, dan ukiran mikro yang dihilangkan. Siluet tiap tipe tetap berbeda.
+- **Cache permata:** `SpriteAtlas` sekarang membuat bitmap per tipe/parity/special sekali, menyimpannya pada cache terbatas, lalu memakai `drawImage` pada frame berikutnya. Gradient, clipping, dan path tidak dibuat ulang untuk 64 batu setiap frame.
+- **Cache papan:** lantai kuil dan slot statis dipra-render ke offscreen canvas, hanya dibangun ulang saat ukuran atau jumlah baris/kolom berubah.
+- **Mobile performance:** backing-store DPR dibatasi maksimum 1.5 (sebelumnya 2.5) untuk mengurangi pixel fill-rate; pass WebGL particle overlay yang berjalan tiap frame dan menduplikasi partikel Canvas dihapus dari jalur gameplay.
+- **File:** `src/render/sprites.js`, `src/render/canvas.js`, `index.html`.
+- **Commit:** `69d71f69df63741d7fa02f4cacdf97d4cb82a36e` (atlas), `bdcbffcb6560857def53e037656245ad3fa50716` (board cache), `e3196f2511215d72b31701107a6f9127ba7252fd` (DPR/WebGL), `760184684636655868be490fce743b2b6bf0e41c` dan `c1c6e8ebb88addf4f0519981fcb93d78e31e4044` (cache bust).
+- **Verifikasi:** file sudah diambil ulang dari GitHub; drawGem tetap memakai signature yang sama. Belum ada pengukuran FPS/profiling browser nyata, jadi peningkatan performa masih harus dikonfirmasi di HP.
+- **Catatan risiko:** OffscreenCanvas digunakan bila tersedia, dengan fallback HTMLCanvasElement. Efek WebGL dilepas dari gameplay; efek burst tetap memakai ParticlePool Canvas.
