@@ -11,7 +11,7 @@ Game match-3 bertema Aztec dengan target tampilan portrait 9:16 untuk browser mo
 - Setelah menyelesaikan satu file, periksa kecocokan import dan path sebelum melanjutkan ke file berikutnya.
 - Jangan mengubah file di luar cakupan tahap tanpa persetujuan.
 - Catat hasil, file yang dibuat/diubah, pemeriksaan, dan kendala pada catatan proyek ini.
-- Rencana ini dicatat terlebih dahulu; jangan mulai implementasi sampai pengguna memberi instruksi untuk memulai.
+- Implementasi hanya dimulai setelah instruksi pengguna. Giliran 1 sekarang sudah ditulis dan pemeriksaan statis jalur/import telah dilakukan.
 
 ## Tahapan Implementasi Terbaru
 
@@ -53,4 +53,12 @@ Hubungkan full sprite atlas ke `src/render/sprites.js` hanya setelah enam aset g
 - `styles/theme.css` sudah berisi tema dasar obsidian/emas dan layout portrait.
 - `data/levels.json` sudah berisi enam jenis gem dan konfigurasi level 1–3.
 - Struktur folder `src/`, `styles/`, `data/`, dan `assets/` telah disiapkan sebelumnya.
-- Status tahap: Giliran 1 belum dimulai. Giliran 2 dan Giliran 3 menunggu penyelesaian tahap sebelumnya.
+- Status tahap: Giliran 1 selesai ditulis pada empat file yang sudah ada. Pemeriksaan statis memastikan seluruh import lokal mengarah ke file yang tersedia, entry point `index.html` tetap `src/screens/splash.js`, dan tidak ada placeholder/TODO pada empat layar. Pengujian runtime di browser belum dilakukan. Giliran 2 dan Giliran 3 tetap menunggu instruksi setelah Giliran 1 diuji.
+
+## Catatan Implementasi Giliran 1
+- `src/screens/splash.js` — splash logo dengan efek glow, transisi otomatis/tap, styling bersama untuk layar, peta, modal, dan hasil.
+- `src/screens/menu.js` — menu PLAY/CONTINUE/SOUND serta helper tunggal navigasi dan penyimpanan `aztec_jewel_saga_save_v1` (`loadSave`, `writeSave`, `showScreen`, `loadLevelsData`, `setSoundEnabled`). Penyimpanan juga menyimpan `bestScores` agar skor tertinggi dapat dipertahankan.
+- `src/screens/map.js` — peta vertikal dengan jalur level, lock/unlock, bintang, popup Target/Moves, dan event mulai level. Menggunakan loader level bersama dari `menu.js`.
+- `src/screens/result.js` — Victory/Defeat, animasi tiga bintang, penyimpanan skor/bintang tertinggi, Next Level, Retry, dan Back to Map. Menggunakan loader level bersama dari `menu.js`.
+- Tidak ada file baru atau duplikat yang dibuat; empat file layar yang sudah ada diperbarui di tempatnya. `index.html` dan `data/levels.json` tidak diubah.
+- Pemeriksaan: import lokal lima relasi lolos; fungsi/fitur utama tiap layar ditemukan; tidak ada penanda TODO/placeholder. Belum ada pengujian browser atau integrasi gameplay karena `src/screens/gameplay.js` masih berupa modul placeholder dan Giliran 2 belum dikerjakan.
