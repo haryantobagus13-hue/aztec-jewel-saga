@@ -1,5 +1,4 @@
 import { loadLevelsData, loadSave, writeSave, showScreen } from "./nav.js";
-import { initMapScreen } from "./map.js";
 
 let levelsCache = [];
 let initialized = false;
