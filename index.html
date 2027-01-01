@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0d0f14" />
   <title>Aztec Jewel Saga</title>
-  <link rel="stylesheet" href="styles/theme.css" />
+  <link rel="stylesheet" href="styles/theme.css?v=3" />
 </head>
 <body>
   <div id="app" class="phone-frame">
@@ -13,10 +13,16 @@
     <section id="screen-menu" class="screen" aria-hidden="true"></section>
     <section id="screen-map" class="screen" aria-hidden="true"></section>
     <section id="screen-gameplay" class="screen" aria-hidden="true">
-      <header class="hud-top">
+      <header class="temple-header">
+        <div class="temple-title">AZTEC JEWEL SAGA</div>
+        <div class="hud-top">
         <div class="hud-box"><span>TARGET</span><strong id="hud-target">0</strong></div>
         <div class="hud-box"><span>SKOR</span><strong id="hud-score">0</strong></div>
         <div class="hud-box"><span>MOVES</span><strong id="hud-moves">0</strong></div>
+        <div class="target-meter" role="progressbar" aria-label="Progress target skor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="hud-progress-fill" class="target-meter-fill"></div>
+          <span id="hud-progress-label" class="target-meter-label">0%</span>
+        </div>
       </header>
       <div class="board-frame">
         <canvas id="game-canvas" aria-label="Papan permainan match tiga"></canvas>
