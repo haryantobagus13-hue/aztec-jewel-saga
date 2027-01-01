@@ -39,4 +39,5 @@ Game Match-3 bertema Aztec untuk browser mobile portrait 9:16.
 - Perubahan terbaru disimpan langsung di `main`; tidak ada branch baru.
 - File engine dan renderer yang sebelumnya masih placeholder telah diisi.
 - Jalur modul dan payload event level-start telah diperiksa terhadap pemanggilnya.
-- Pengujian browser pada perangkat HP fisik belum dilakukan. Jangan anggap satu putaran penuh telah tervalidasi sebelum tes Splash → Menu → Map → Level 1 → Result → Next Level dijalankan pada browser target.
+- Pemeriksaan Node lokal lulus: sintaks modul engine/canvas, 1.000 papan awal tanpa match otomatis, match-5 membuat Prism, Prism swap mengarah ke warna target, gravitasi/refill mengisi papan, serta deteksi papan tanpa langkah dan pembuatan papan shuffle yang playable.
+- Pengujian browser terhenti karena lingkungan pengujian memblokir navigasi lokal (localhost dan file URL). Pengujian putaran penuh Splash → Menu → Map → Level 1 → Result → Next Level di browser HP belum dilakukan; verifikasi perangkat nyata masih diperlukan.
