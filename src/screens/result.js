@@ -1,4 +1,5 @@
 import { loadLevelsData, loadSave, writeSave, showScreen } from "./nav.js";
+import { initMapScreen } from "./map.js";
 
 let levelsCache = [];
 let initialized = false;
@@ -37,7 +38,7 @@ export async function renderResultScreen({ levelNumber = 1, level, score = 0, wo
       <div class="az-kicker">THE TEMPLE REMEMBERS</div><div class="az-result-emblem">${didWin ? "✧" : "⚒"}</div>
       <h2 class="az-result-title">${didWin ? "VICTORY" : "DEFEAT"}</h2>
       <div class="az-result-sub">${didWin ? "THE RELIC IS YOURS" : "THE TEMPLE TESTS YOU AGAIN"}</div>
-      <div class="az-result-stars">${[1,2,3].map((n) => `<span class="${n <= earnedStars ? "lit" : ""}">★</span>`).join("")}</div>
+      <div class="az-result-stars">${[1,2,3].map(n => `<span class="${n <= earnedStars ? "lit" : ""}">★</span>`).join("")}</div>
       <div class="az-result-score">LEVEL ${number} · SCORE ${numericScore.toLocaleString("id-ID")}</div>
       <div class="az-result-actions">
         <button class="az-btn" type="button" data-action="next" ${didWin ? "" : "disabled"}>${hasNext ? "NEXT LEVEL" : "BACK TO MAP"}</button>
@@ -48,7 +49,8 @@ export async function renderResultScreen({ levelNumber = 1, level, score = 0, wo
   root.querySelector('[data-action="next"]').addEventListener("click", async () => {
     if (!lastResult?.won) return;
     if (!hasNext) {
-      await initMapScreen(number);
+      const latestSave = loadSave();
+      await initMapScreen(latestSave.currentLevel);
       showScreen("screen-map");
       return;
     }
@@ -56,7 +58,9 @@ export async function renderResultScreen({ levelNumber = 1, level, score = 0, wo
   });
   root.querySelector('[data-action="retry"]').addEventListener("click", () => launchLevel(number));
   root.querySelector('[data-action="map"]').addEventListener("click", async () => {
-    await initMapScreen(number);
+    // Read persisted progress at click time; never rely on the render-time snapshot.
+    const latestSave = loadSave();
+    await initMapScreen(latestSave.currentLevel);
     showScreen("screen-map");
   });
 }
