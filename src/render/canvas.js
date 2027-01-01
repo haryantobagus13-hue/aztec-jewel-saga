@@ -24,8 +24,9 @@ class AztecBoardController {
       if (event.detail?.screenId === "screen-gameplay") requestAnimationFrame(() => this._resize());
     });
     window.addEventListener("aztec:level-start", event => {
-      if (event.detail?.level) this.startLevel(event.detail.level);
-      else if (event.detail) this.startLevel(event.detail);
+      const detail = event.detail;
+      const config = detail?.level && typeof detail.level === "object" ? detail.level : detail;
+      if (config && typeof config === "object") this.startLevel(config);
     });
     this.canvas?.addEventListener("pointerdown", event => this._onDown(event));
     this.canvas?.addEventListener("pointerup", event => this._onUp(event));
