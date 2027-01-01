@@ -126,3 +126,44 @@ Untuk setiap perubahan, catat:
 **Checkpoint aktif: Tahap 1 — pemetaan dependensi dan kontrak modul.**
 
 Belum ada rebuild visual yang dinyatakan selesai. Target akhir tetap jauh melampaui hasil pembanding, dan hanya boleh dinilai dari hasil produk yang benar-benar terlihat serta teruji.
+
+## Checkpoint Implementasi — Tahap 1 dan Awal Tahap 2
+
+### Pemetaan dependensi yang telah dilakukan
+- `index.html` memuat `splash.js`, `canvas.js`, dan `sfx.js` sebagai entry module.
+- `splash.js` menginisialisasi menu, map, result, dan menyuntikkan CSS layar; ini membuat style system terpecah antara `styles/theme.css` dan runtime injection.
+- `map.js` bergantung pada `nav.js`, memuat `data/levels.json`, lalu mengirim event `aztec:level-start`.
+- `canvas.js` menjadi controller utama: memakai engine grid/match/cascade/booster, nav/save, sprite atlas, particles, shake, HUD meter, dan WebGL FX; event DOM juga diikat langsung di constructor.
+- `result.js` memakai nav dan map, menyimpan best score/stars/unlock, lalu menangani hasil level.
+- `sfx.js` membaca save dari nav dan mendengar event sound/SFX.
+- `engine/grid.js` menyediakan board/tile/swap/move validation; `match.js` mendeteksi grup dan merencanakan special; `cascade.js` memperluas special clear dan gravity/refill; `booster.js` menangani hint dan area booster.
+- `render/canvas.js` mengintegrasikan semua sistem di atas; `sprites.js` memuat gambar gem; `particles.js`, `shake.js`, `hud-meter.js`, dan `webgl-fx.js` adalah subsistem render terpisah.
+
+### Risiko teknis yang teridentifikasi
+- `src/screens/gameplay.js` kosong/placeholder, sementara controller gameplay ada di renderer; batas tanggung jawab belum sehat.
+- `src/screens/splash.js` menyuntikkan stylesheet runtime dan berisi markup splash; style system tersebar.
+- `src/render/canvas.js` menggabungkan input, lifecycle, state, gameplay orchestration, HUD, animasi tile, Canvas drawing, VFX, dan audio event.
+- `assets/gems/` sebelumnya tidak memiliki aset nyata; loader hanya jatuh ke fallback Canvas.
+- `tools/generate-gems.mjs` menghasilkan PNG melalui Sharp, tetapi pipeline itu tidak menjadi sumber aset committed yang dipakai runtime.
+- `data/levels.json` hanya memiliki 3 level.
+- `webgl-fx.js` menangani particle points, bukan material/lighting gem; efek WebGL harus dianggap VFX tambahan, bukan renderer material utama.
+
+### Perubahan implementasi pertama
+- Menambahkan enam aset vektor gem orisinal ke `assets/gems/`: jade, turquoise, ruby, amber, amethyst, dan sunstone.
+- Setiap aset memiliki siluet, facet planes, garis pantulan, rim, bayangan, dan glyph Aztec khusus.
+- `src/render/sprites.js` sekarang memuat `assets/gems/<type>.svg?v=1` dan tetap menyediakan fallback Canvas bila aset gagal dimuat.
+- File dibuat pada path aset yang memang sudah disiapkan; tidak ada folder/file duplikat.
+
+### Verifikasi checkpoint
+- [x] Enam file SVG berhasil dibuat pada `main`.
+- [x] Loader sprite diarahkan ke SVG baru.
+- [x] Commit dibuat dan file sumber dibaca ulang untuk memverifikasi path loader.
+- [ ] Render SVG di browser Android belum diuji.
+- [ ] Kualitas visual aktual pada HP belum diverifikasi.
+- [ ] Belum ada klaim bahwa target kualitas akhir tercapai.
+
+### Commit checkpoint
+- Aset gem: `70daac6`, `21acc2a`, `fd49857`, `109a06e`, `233cd2e`, `48cce0e`.
+- Loader sprite: `9a40f17`.
+
+**Checkpoint berikutnya:** validasi aset di runtime dan mulai memecah controller gameplay dari renderer tanpa merusak mekanik yang sudah ada.
