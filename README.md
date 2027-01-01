@@ -21,6 +21,7 @@ Buat atau lengkapi file berikut pada path yang sama:
 - `src/screens/menu.js`
 - `src/screens/map.js`
 - `src/screens/result.js`
+- `src/screens/nav.js` (pusat navigasi, localStorage, pemuatan levels.json, dan pengaturan suara)
 
 Alur: Splash → Menu → Saga Map → Gameplay → Result. Gunakan transisi halus dan gaya visual obsidian Aztec dengan aksen emas. Saga Map harus dapat di-scroll dengan jalur berliku, node level 1–3, status lock/unlock, serta penyimpanan bintang 0–3 menggunakan `localStorage`. Jangan tinggalkan layar kosong atau placeholder kosong.
 
@@ -57,8 +58,9 @@ Hubungkan full sprite atlas ke `src/render/sprites.js` hanya setelah enam aset g
 
 ## Catatan Implementasi Giliran 1
 - `src/screens/splash.js` — splash logo dengan efek glow, transisi otomatis/tap, styling bersama untuk layar, peta, modal, dan hasil.
-- `src/screens/menu.js` — menu PLAY/CONTINUE/SOUND serta helper tunggal navigasi dan penyimpanan `aztec_jewel_saga_save_v1` (`loadSave`, `writeSave`, `showScreen`, `loadLevelsData`, `setSoundEnabled`). Penyimpanan juga menyimpan `bestScores` agar skor tertinggi dapat dipertahankan.
-- `src/screens/map.js` — peta vertikal dengan jalur level, lock/unlock, bintang, popup Target/Moves, dan event mulai level. Menggunakan loader level bersama dari `menu.js`.
-- `src/screens/result.js` — Victory/Defeat, animasi tiga bintang, penyimpanan skor/bintang tertinggi, Next Level, Retry, dan Back to Map. Menggunakan loader level bersama dari `menu.js`.
+- `src/screens/nav.js` — helper tunggal navigasi dan penyimpanan `aztec_jewel_saga_save_v1` (`loadSave`, `writeSave`, `showScreen`, `loadLevelsData`, `setSoundEnabled`), termasuk penyimpanan `bestScores` untuk skor tertinggi.
+- `src/screens/menu.js` — menu PLAY/CONTINUE/SOUND yang menggunakan helper dari `nav.js`.
+- `src/screens/map.js` — peta vertikal dengan jalur level, lock/unlock, bintang, popup Target/Moves, dan event mulai level. Menggunakan loader dan state bersama dari `nav.js`.
+- `src/screens/result.js` — Victory/Defeat, animasi tiga bintang, penyimpanan skor/bintang tertinggi, Next Level, Retry, dan Back to Map. Menggunakan loader dan state bersama dari `nav.js`.
 - Tidak ada file baru atau duplikat yang dibuat; empat file layar yang sudah ada diperbarui di tempatnya. `index.html` dan `data/levels.json` tidak diubah.
-- Pemeriksaan: import lokal lima relasi lolos; fungsi/fitur utama tiap layar ditemukan; tidak ada penanda TODO/placeholder. Belum ada pengujian browser atau integrasi gameplay karena `src/screens/gameplay.js` masih berupa modul placeholder dan Giliran 2 belum dikerjakan.
+- Pemeriksaan: import lokal antar lima modul layar/helper lolos; fungsi/fitur utama tiap layar ditemukan; tidak ada penanda TODO/placeholder. Belum ada pengujian browser atau integrasi gameplay karena `src/screens/gameplay.js` masih berupa modul placeholder dan Giliran 2 belum dikerjakan.
