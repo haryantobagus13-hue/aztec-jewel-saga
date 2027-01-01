@@ -1,43 +1,128 @@
-# Aztec Jewel Saga
+# Aztec Jewel Saga — Rebuild & Quality Roadmap
 
-Game Match-3 bertema Aztec untuk browser mobile portrait 9:16.
+## Visi Produk dan Target Kualitas
 
-## Aturan Kerja
-- Kerjakan langsung pada branch `main`.
-- Perbarui file di path yang sama; jangan membuat file duplikat.
-- Periksa integrasi antar-modul sebelum menyatakan fitur selesai.
-- Catat status implementasi dan verifikasi secara akurat. Jangan menyebut pengujian perangkat nyata jika belum dilakukan.
+Aztec Jewel Saga dibangun ulang sebagai game match-3 mobile premium dengan identitas Aztec yang orisinal. Target kualitasnya **jauh melampaui** hasil visual pembanding yang pernah diberikan pengguna—bukan sekadar setara, sebanding, atau memenuhi standar minimum.
 
-## Struktur dan Alur
-- `index.html` memuat layar Splash, Menu, Map, Gameplay, dan Result serta entry module Canvas dan audio.
-- `styles/theme.css` mengatur layout portrait, HUD, papan, dan input sentuh.
-- `data/levels.json` menyimpan enam tipe gem dan konfigurasi level.
-- `src/screens/` menangani splash, menu, peta level, navigasi/local save, dan hasil.
-- `src/engine/` menangani pembuatan papan, swap, deteksi match, special gem, gravitasi, dan refill.
-- `src/render/` menangani canvas, sprite fallback, partikel, dan screen shake.
-- `src/audio/sfx.js` menangani efek suara dengan Web Audio API.
+Pembanding hanya dipakai untuk mengidentifikasi kekurangan. Hasil akhir harus memiliki kualitas produksi yang lebih tinggi melalui aset orisinal, material yang meyakinkan, komposisi artistik yang matang, animasi responsif, audio berlapis, UI profesional, performa stabil, dan konsistensi seluruh layar.
 
-## Status Implementasi
+Tidak boleh mengklaim target tercapai hanya karena kode berhasil di-commit. Klaim kualitas harus didukung pemeriksaan hasil render aktual dan pengujian pada perangkat Android.
 
-### Integrasi dan alur layar
-- [x] Entry point memuat `splash.js`, `canvas.js`, dan `sfx.js`.
-- [x] Splash → Menu → Map → Gameplay → Result.
-- [x] Penyimpanan progres, bintang, best score, dan pengaturan suara melalui `nav.js`.
-- [x] Tombol Next Level, Retry, dan Back to Map membaca progres tersimpan terbaru.
+## Prinsip Kerja Wajib
 
-### Gameplay Match-3
-- [x] Papan awal 8×8 tanpa match otomatis.
-- [x] Swap bersebelahan, pembatalan swap yang tidak menghasilkan match, dan hitungan moves.
-- [x] Match horizontal/vertikal, special Line, Bomb, dan Prism.
-- [x] Pertukaran Prism membersihkan semua gem dari warna target; Prism + Prism membersihkan papan.
-- [x] Gravitasi, refill, cascade, skor, dan pemeriksaan target menang.
-- [x] Pemeriksaan langkah valid setelah cascade; papan diacak ulang jika tidak ada langkah.
-- [x] Efek partikel, floating score, squash/stretch, screen shake, dan fallback bentuk gem bila PNG belum tersedia.
-- [x] Efek suara swap, invalid, match/cascade, special, shuffle, win, dan lose.
+- Audit dependensi dan pemanggil sebelum mengubah atau menghapus kode.
+- Refactor besar atau penggantian total diperbolehkan bila audit membuktikan fondasi lama menghambat kualitas; jangan mempertahankan arsitektur buruk hanya demi kompatibilitas.
+- Pertahankan mekanik, progres, save, booster, dan kontrol yang sudah berfungsi kecuali ada pengganti yang telah diuji.
+- Jangan membuat file duplikat atau menumpuk override CSS tanpa arsitektur yang jelas.
+- Gunakan aset visual produksi yang benar-benar tersedia di repository; jangan menyamarkan placeholder sebagai aset final.
+- Setiap tahap harus mencatat perubahan, alasan teknis, file terdampak, hasil verifikasi, masalah tersisa, dan checkpoint berikutnya.
+- Verifikasi dengan mengambil ulang file dari GitHub setelah commit.
+- Jangan mengklaim pengujian browser/HP, performa, atau kualitas visual jika belum benar-benar dilakukan.
+- Kerjakan pada `main` saat ini; jangan membuat branch baru tanpa alasan kuat atau permintaan pengguna.
+- Jangan menjalankan build/deploy berbiaya atau tindakan berbayar tanpa persetujuan.
 
-## Catatan Verifikasi
-- Perubahan terbaru disimpan langsung di `main`; tidak ada branch baru.
-- File engine dan renderer yang sebelumnya masih placeholder telah diisi.
-- Jalur modul dan payload event level-start telah diperiksa terhadap pemanggilnya.
-- Pemeriksaan Node lokal lulus: sintaks modul engine/canvas, 1.000 papan awal tanpa match otomatis, match-5 membuat Prism, Prism swap mengarah ke warna target, gravitasi/refill mengisi papan, serta deteksi papan tanpa langkah dan pembuatan papan shuffle yang playable.
-- Pengujian browser terhenti karena lingkungan pengujian memblokir navigasi lokal (localhost dan file URL). Pengujian putaran penuh Splash → Menu → Map → Level 1 → Result → Next Level di browser HP belum dilakukan; verifikasi perangkat nyata masih diperlukan.
+## Baseline Repository dan Temuan Audit
+
+Repository saat audit:
+- Aplikasi web mobile portrait 9:16, entry point `index.html`.
+- Folder `assets/gems/`, `assets/ui/`, `assets/map/`, dan `assets/audio/` belum berisi aset produksi; masing-masing hanya memiliki `.gitkeep`.
+- `tools/generate-gems.mjs` tersedia, tetapi aset gem hasil generator belum tersedia di repository.
+- `src/render/sprites.js` masih mengandalkan Canvas fallback untuk membentuk gem; belum ada pipeline material/aset final dengan kualitas produksi.
+- `src/render/canvas.js` memegang terlalu banyak tanggung jawab render/gameplay dan perlu dipecah berdasarkan kontrak modul.
+- `src/screens/gameplay.js` merupakan placeholder; tanggung jawab gameplay masih tersebar/berada di modul lain.
+- `styles/theme.css` memuat styling global, gameplay, HUD, dan lapisan efek; konsistensi styling perlu dirancang ulang, bukan ditambal terus.
+- `src/render/webgl-fx.js` menyediakan efek partikel WebGL sederhana, bukan sistem pencahayaan/material 3D lengkap.
+- `data/levels.json` saat audit hanya menyediakan tiga level.
+- Struktur engine yang sudah ada mencakup grid, match, cascade, booster, save/navigation, audio, partikel, dan screen shake. Modul-modul ini harus diaudit serta diuji sebelum diputuskan dipertahankan, dioptimalkan, atau diganti.
+
+Catatan batas audit: temuan di atas adalah baseline yang terlihat dari file dan struktur repository pada saat audit. Belum ada pengujian visual end-to-end di perangkat Android pada checkpoint ini.
+
+## Arah Visual Produksi
+
+### 1. Gem dan Material
+- Enam identitas gem memiliki siluet, potongan/faset, ukiran Aztec, warna, dan karakter material yang mudah dibedakan.
+- Material harus memiliki highlight terarah, bevel berlapis, refleksi, transparansi/refraksi semu bila sesuai, contact shadow, ambient shading, micro-detail, dan respons cahaya yang konsisten.
+- Hindari tampilan ikon datar, simbol generik, outline tebal, atau sekadar gradient sederhana.
+- Siapkan aset resolusi memadai, atlas/cache, fallback yang tetap berkualitas, serta validasi loading dan kegagalan aset.
+
+### 2. Papan dan Lingkungan Kuil
+- Petak papan berupa batu kuil yang memiliki relief, tekstur, variasi permukaan, kedalaman, tepi aus, retakan terkontrol, dan pencahayaan.
+- Bingkai papan memiliki konstruksi material berlapis dan ornamen Aztec orisinal.
+- Latar menghadirkan atmosfer lingkungan kuil yang kaya—kedalaman, kabut/partikel halus, pencahayaan ambient dan aksen emas—tanpa mengurangi keterbacaan gameplay.
+
+### 3. UI, Animasi, dan Audio
+- Rancang satu design system konsisten untuk splash, menu, peta, gameplay, pause, result, dan dialog.
+- HUD memiliki hierarki tipografi, ikon, meter, tombol, state aktif/nonaktif, dan feedback yang matang.
+- Animasi gem mencakup swap, settle, match, cascade, special, kombo, kemenangan, dan kekalahan dengan timing serta easing yang disengaja.
+- Pecahan kristal, kilau, shockwave, dan partikel harus mengikuti material serta warna gem; efek tidak boleh sekadar ramai.
+- Audio memiliki lapisan feedback yang jelas untuk interaksi, match, combo, special, transisi, dan hasil.
+
+## Roadmap Implementasi Baru
+
+Urutan ini adalah satu-satunya roadmap aktif. Perbarui bagian ini ketika keputusan berubah; jangan menambahkan kembali rencana lama yang sudah tidak berlaku.
+
+### Tahap 1 — Arsitektur dan kontrak modul
+- Petakan seluruh import/export, event, state, DOM selector, canvas lifecycle, resize, input, dan dependensi silang.
+- Tetapkan pemisahan yang jelas antara game state/controller, engine match-3, renderer, asset pipeline, UI/screen manager, audio, dan effects.
+- Putuskan modul yang dipertahankan, dipecah, diganti, atau dihapus dengan alasan dan daftar dependensi.
+- Tetapkan strategi rendering berdasarkan hasil uji perangkat dan kebutuhan visual; jangan memilih teknologi hanya karena terdengar canggih.
+- **Gate:** peta arsitektur dan rencana migrasi lengkap; tidak ada kode lama yang dihapus sebelum dependensinya dipahami.
+
+### Tahap 2 — Pipeline aset dan material gem
+- Produksi enam gem orisinal dengan kualitas visual produksi.
+- Siapkan tekstur, atlas, cache, fallback, dan asset manifest/loading yang tervalidasi.
+- **Gate:** keenam gem tampil konsisten pada ukuran layar nyata, mudah dibedakan, dan tidak tampak seperti ikon datar.
+
+### Tahap 3 — Renderer papan dan lingkungan
+- Bangun renderer petak batu, bingkai, kedalaman, tekstur, bayangan, pencahayaan, dan latar kuil.
+- Optimalkan batching, caching, resolusi render, dan penggunaan GPU untuk Android.
+- **Gate:** papan terbaca jelas, material meyakinkan, dan performa terukur pada perangkat target.
+
+### Tahap 4 — Design system dan seluruh layar
+- Bangun ulang UI dan transisi untuk splash, menu, peta, gameplay, pause, result, dan dialog.
+- Hapus styling tumpang tindih dan satukan token, komponen, layout, serta state visual.
+- **Gate:** semua layar konsisten dan berfungsi pada berbagai rasio/resolusi HP.
+
+### Tahap 5 — Animasi, VFX, dan audio
+- Implementasikan animasi gem, pecahan, kombo, special effects, transisi sinematik ringan, dan audio berlapis.
+- Pastikan efek memiliki batas performa dan tidak menghalangi input.
+- **Gate:** seluruh feedback terasa responsif, sinkron, dan stabil.
+
+### Tahap 6 — Gameplay, progres, dan konten
+- Audit serta uji grid, swap, match, special gem, gravity, refill, cascade, shuffle, booster, score, win/lose, save, dan navigasi level.
+- Perluas kurva level dan variasi tantangan dengan konfigurasi data yang mudah dipelihara.
+- **Gate:** tidak ada regresi mekanik atau kehilangan progres dalam pengujian terstruktur.
+
+### Tahap 7 — QA Android dan rilis
+- Uji sentuhan, orientasi/rasio, safe area, resize, lifecycle, audio, penyimpanan, loading, serta kondisi aset gagal.
+- Ukur frame pacing, penggunaan memori, waktu muat, dan stabilitas pada beberapa perangkat Android target.
+- Periksa visual aktual di HP; dokumentasikan screenshot dan hasil uji.
+- **Gate:** semua blocker ditutup, hasil visual dan performa terverifikasi, dan tidak ada klaim pengujian yang belum dilakukan.
+
+## Format Catatan Setiap Checkpoint
+
+Untuk setiap perubahan, catat:
+1. Tahap dan tujuan.
+2. File yang diubah/dibuat/dihapus.
+3. Masalah awal dan akar penyebab.
+4. Solusi yang diterapkan.
+5. Commit SHA.
+6. Verifikasi yang benar-benar dijalankan dan hasilnya.
+7. Yang belum diuji atau masih gagal.
+8. Langkah berikutnya yang spesifik.
+
+## Status Saat Ini
+
+- [x] Audit awal struktur repository dan file inti dilakukan.
+- [x] Baseline temuan serta roadmap rebuild baru ditetapkan.
+- [ ] Pemetaan lengkap dependensi dan kontrak modul.
+- [ ] Pipeline aset gem produksi.
+- [ ] Renderer papan dan lingkungan produksi.
+- [ ] Design system dan seluruh layar.
+- [ ] Animasi, VFX, dan audio produksi.
+- [ ] QA gameplay dan konten.
+- [ ] QA visual/performa pada perangkat Android.
+
+**Checkpoint aktif: Tahap 1 — pemetaan dependensi dan kontrak modul.**
+
+Belum ada rebuild visual yang dinyatakan selesai. Target akhir tetap jauh melampaui hasil pembanding, dan hanya boleh dinilai dari hasil produk yang benar-benar terlihat serta teruji.
