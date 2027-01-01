@@ -1,5 +1,3 @@
-# aztec-jewel-saga
-game permata
 # Aztec Jewel Saga
 
 Level-based match-3 web game (target portrait 9:16) designed for mobile browser testing and GitHub-connected AI code builders.
