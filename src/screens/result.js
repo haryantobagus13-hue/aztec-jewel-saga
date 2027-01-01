@@ -81,11 +81,13 @@ async function launchLevel(number) {
 
 export function initResultScreen() {
   if (initialized) return;
-  window.addEventListener("aztec:game-end", event => {
-    renderResultScreen(event.detail || {});
+  window.addEventListener("aztec:game-end", async event => {
+    await renderResultScreen(event.detail || {});
+    showScreen("screen-result");
   });
-  window.addEventListener("aztec:level-finished", event => {
-    renderResultScreen(event.detail || {});
+  window.addEventListener("aztec:level-finished", async event => {
+    await renderResultScreen(event.detail || {});
+    showScreen("screen-result");
   });
   initialized = true;
 }
