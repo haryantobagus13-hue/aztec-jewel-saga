@@ -191,3 +191,38 @@ Belum ada rebuild visual yang dinyatakan selesai. Target akhir tetap jauh melamp
 
 Commit perbaikan SVG: `e93578f`, `04579ea`, `da7e021`, `c4131b9`, `cdaf4d4`, `a40dcb0`.
 Commit cache/runtime: `42b064d`, `10178ac`, `6fd64d3`.
+
+
+## Audit Menyeluruh Kode — 2 Januari 2027
+
+### Kesimpulan audit
+Perubahan SVG sebelumnya **belum menghasilkan perubahan desain gameplay yang berarti**. Screenshot Android terbaru mengonfirmasi bahwa komposisi layar, panel HUD, board, tombol, dan gaya ikon masih sama. Perbaikan markup SVG hanya memperbaiki validitas aset; bukan redesign visual.
+
+### Temuan per area
+- **Entry dan UI:** `index.html` masih memiliki struktur gameplay lama. `styles/theme.css` masih menentukan layout/panel/tombol lama. `splash.js` menambahkan CSS runtime dalam jumlah besar, sehingga styling terpecah antara stylesheet dan injected style.
+- **Renderer:** `src/render/canvas.js` masih menjadi controller + renderer monolitik. Background board, cell slot, frame, dan animasi dasar tetap digambar dengan Canvas lama. `src/render/sprites.js` menggambar ikon vektor sederhana; SVG yang baru secara bentuk dan bahasa visual masih sangat dekat dengan fallback Canvas. Karena itu, file yang valid sekalipun tidak otomatis membuat perubahan visual besar.
+- **Pipeline aset:** `tools/generate-gems.mjs` menghasilkan PNG melalui Sharp, tetapi runtime memuat SVG. Pipeline produksi dan runtime tidak memiliki satu sumber aset yang konsisten. Callback `img.onerror` kosong dan fallback tidak memberi diagnostic, sehingga kegagalan aset tidak terlihat.
+- **Aset:** direktori `assets/ui`, `assets/map`, dan `assets/audio` belum berisi aset produk (hanya placeholder `.gitkeep`). Belum ada tekstur batu, panel UI khusus, ilustrasi map, atau sound asset khusus.
+- **Engine match-3:** `grid.js`, `match.js`, `cascade.js`, dan `booster.js` sudah memiliki pemisahan fungsi dasar dan tidak perlu ditulis ulang hanya demi visual. Perlu pengujian edge case untuk perpotongan match T/L, special creation/trigger chain, board tanpa langkah valid, serta refill.
+- **Konten/progres:** `data/levels.json` hanya berisi 3 level. Map menampilkan node berdasarkan data tersebut. Ini membatasi konten, bukan penyebab langsung tampilan screenshot.
+- **Efek:** `webgl-fx.js` hanya membuat partikel titik WebGL; bukan renderer material gem. Partikel Canvas juga sederhana. Efek ini tidak dapat menggantikan pencahayaan, tekstur, bevel, refleksi, dan animasi material.
+- **Arsitektur layar:** `src/screens/gameplay.js` masih placeholder 27 byte; gameplay benar-benar berada di `render/canvas.js`. Pemisahan tanggung jawab belum selesai.
+- **Audio:** `sfx.js` menghasilkan tone sintetis Web Audio; belum ada musik atau sound effect berbasis file audio.
+
+### Prioritas rebuild yang benar
+1. Tetapkan satu pipeline aset runtime (jangan campur generator PNG dengan loader SVG tanpa alasan); tambahkan pemeriksaan load/error yang terlihat saat development.
+2. Redesign visual gem dari geometri/material, bukan hanya mengganti format file: siluet dan facet yang lebih kaya, bevel berlapis, highlight terarah, shadow/contact, inner refraction, glow selektif, dan animasi responsif.
+3. Redesign board/cell sebagai permukaan batu bertekstur dengan kedalaman, relief, tepi, ambient shading, dan ornamen yang konsisten.
+4. Bangun ulang HUD, kontrol, map, splash, dan result screen sebagai satu sistem visual, tanpa CSS runtime duplikatif.
+5. Pisahkan controller gameplay dari renderer secara bertahap sambil mempertahankan kontrak engine.
+6. Tambahkan pengujian otomatis engine dan validasi browser/Android. Jangan tandai visual selesai sebelum screenshot perangkat menunjukkan perubahan yang jelas.
+
+### Status
+- [x] Seluruh 46 entri repository dipetakan; tidak ada direktori sumber yang dilewati.
+- [x] Seluruh modul runtime, engine, layar, aset, data, dan generator yang ada telah dibaca.
+- [x] Penyebab mengapa screenshot tetap terlihat sama diidentifikasi.
+- [ ] Belum dilakukan redesign visual besar.
+- [ ] Belum dilakukan pengujian browser atau Android.
+- [ ] Belum ada klaim bahwa kualitas premium/target akhir tercapai.
+
+**Aturan checkpoint:** jangan mengulang audit ini pada perubahan berikutnya kecuali ada file/fitur baru atau perubahan arsitektur yang membuat temuan di atas tidak berlaku. Gunakan temuan audit ini sebagai dasar implementasi selanjutnya.
