@@ -21,6 +21,16 @@
       <div class="board-frame">
         <canvas id="game-canvas" aria-label="Papan permainan match tiga"></canvas>
       </div>
+      <nav class="game-controls" aria-label="Kontrol permainan">
+        <button type="button" class="game-control" id="booster-hammer">HAMMER <span id="hammer-count">2</span></button>
+        <button type="button" class="game-control" id="booster-row">ROW BLAST <span id="rowblast-count">2</span></button>
+        <button type="button" class="game-control" id="game-pause">PAUSE</button>
+        <button type="button" class="game-control" id="game-restart">RESTART</button>
+        <button type="button" class="game-control" id="game-map">MAP</button>
+      </nav>
+      <div class="game-pause-overlay" id="game-pause-overlay" hidden>
+        <div class="pause-card"><strong>GAME PAUSED</strong><button type="button" id="game-resume">RESUME</button></div>
+      </div>
     </section>
     <section id="screen-result" class="screen" aria-hidden="true"></section>
   </div>
