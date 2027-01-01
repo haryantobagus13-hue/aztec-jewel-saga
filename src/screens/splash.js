@@ -41,7 +41,9 @@ function installSagaStyles() {
     .az-map-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 30%,#d5b66a0a 50%,transparent 70%),repeating-linear-gradient(0deg,transparent 0 42px,#e3c37a08 43px,#e3c37a08 44px)}
     .az-map-path{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 5px #d8b66a66)}
     .az-map-path path{fill:none;stroke:#bd9854;stroke-width:3;stroke-dasharray:5 8;stroke-linecap:round}
-    .az-map-node{position:absolute;z-index:1;width:102px;transform:translate(-50%,-50%);text-align:center;border:0;padding:0;background:transparent;color:inherit;cursor:pointer;font:inherit}\n    .az-map-node:focus-visible{outline:2px solid #ffe6a4;outline-offset:7px;border-radius:12px}\n    .az-map-node:disabled{cursor:not-allowed;opacity:.72}
+    .az-map-node{position:absolute;z-index:1;width:102px;transform:translate(-50%,-50%);text-align:center;border:0;padding:0;background:transparent;color:inherit;cursor:pointer;font:inherit}
+    .az-map-node:focus-visible{outline:2px solid #ffe6a4;outline-offset:7px;border-radius:12px}
+    .az-map-node:disabled{cursor:not-allowed;opacity:.72}
     .az-map-node:nth-of-type(1){left:50%;top:690px}.az-map-node:nth-of-type(2){left:27%;top:425px}.az-map-node:nth-of-type(3){left:67%;top:155px}
     .az-node-orb{width:66px;height:66px;margin:0 auto 9px;display:grid;place-items:center;border-radius:50%;border:2px solid #c5a15e;background:radial-gradient(circle at 35% 25%,#59636a,#202830 58%,#0b0f14);box-shadow:0 0 0 5px #d8b66a14,0 8px 20px #000b,inset 0 0 14px #e8c67a22;color:#f3d48e;font:700 22px Georgia,serif}
     .az-map-node.locked .az-node-orb{border-color:#51565a;color:#85827b;filter:grayscale(.8);background:radial-gradient(circle,#33383b,#101317)}
