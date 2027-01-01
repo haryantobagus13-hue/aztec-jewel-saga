@@ -249,3 +249,14 @@ Perubahan SVG sebelumnya **belum menghasilkan perubahan desain gameplay yang ber
 - [x] Import renderer dan entry HTML menggunakan cache version baru.
 - [ ] Belum diuji di browser nyata/Android; tidak boleh menyatakan visual sudah berhasil sebelum screenshot perangkat diperiksa.
 - [ ] HUD, map, menu, result, animasi gem, audio, dan efek combo masih perlu tahap rebuild berikutnya.
+
+
+## Checkpoint Refactor UI — Penghapusan Styling Lama yang Tumpang Tindih
+
+- **Masalah:** `styles/theme.css` sebelumnya berisi styling generik lama, aturan gameplay awal, lalu override HUD/board dan aturan WebGL yang ditambahkan bertahap. Beberapa selector berulang dan saling menimpa, sehingga desain sulit dikendalikan dan perubahan visual tidak konsisten.
+- **Tindakan:** stylesheet lama diganti dengan satu set aturan terpadu untuk fondasi aplikasi, gameplay, HUD, meter target, bingkai papan, kontrol, pause overlay, safe area, dan breakpoint layar kecil/pendek. Selector yang dipakai oleh `index.html` dan controller dipertahankan.
+- **File diubah:** `styles/theme.css`, `index.html` (cache stylesheet dinaikkan ke v8).
+- **Commit:** `79b2f0075c73f87a8aee27479356643e099c6de4` (stylesheet), `2da1c385968d9f46a1f11353775cbf44eb893d05` (cache).
+- **Verifikasi:** file diambil ulang dari GitHub setelah commit; selector utama yang dibutuhkan gameplay dipertahankan. Belum ada pengujian render browser/Android, sehingga hasil visual belum dinyatakan lolos.
+- **Yang belum disentuh:** CSS runtime di `src/screens/splash.js` masih menjadi sistem terpisah untuk menu/map/result; renderer gem dan papan masih perlu refactor material yang lebih mendalam. Kode engine match-3 tidak dihapus karena masih menjadi fondasi mekanik.
+- **Checkpoint berikutnya:** konsolidasikan styling menu/map/result dari runtime injection ke design system tanpa mengubah kontrak DOM/event; setelah itu refactor renderer gem dan board secara terukur.
