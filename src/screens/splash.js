@@ -1,6 +1,7 @@
-import { renderMenu, navigateTo } from "./menu.js";
-import { renderMap } from "./map.js";
-import { renderResult } from "./result.js";
+import { initMenuScreen } from "./menu.js";
+import { initMapScreen } from "./map.js";
+import { initResultScreen } from "./result.js";
+import { showScreen } from "./nav.js";
 
 const STYLE_ID = "aztec-saga-ui-styles";
 let splashTimer = null;
@@ -97,15 +98,16 @@ function renderSplash() {
 function enterMenu() {
   if (splashTimer) clearTimeout(splashTimer);
   splashTimer = null;
-  navigateTo("menu");
+  initMenuScreen();
+  showScreen("screen-menu");
 }
 
 async function boot() {
   installSagaStyles();
   renderSplash();
-  renderMenu();
-  await renderMap();
-  renderResult();
+  initMenuScreen();
+  await initMapScreen();
+  initResultScreen();
   const splash = getScreen("splash");
   splash.addEventListener("pointerdown", enterMenu, { once: true });
   splashTimer = setTimeout(enterMenu, 3600);
