@@ -260,3 +260,15 @@ Perubahan SVG sebelumnya **belum menghasilkan perubahan desain gameplay yang ber
 - **Verifikasi:** file diambil ulang dari GitHub setelah commit; selector utama yang dibutuhkan gameplay dipertahankan. Belum ada pengujian render browser/Android, sehingga hasil visual belum dinyatakan lolos.
 - **Yang belum disentuh:** CSS runtime di `src/screens/splash.js` masih menjadi sistem terpisah untuk menu/map/result; renderer gem dan papan masih perlu refactor material yang lebih mendalam. Kode engine match-3 tidak dihapus karena masih menjadi fondasi mekanik.
 - **Checkpoint berikutnya:** konsolidasikan styling menu/map/result dari runtime injection ke design system tanpa mengubah kontrak DOM/event; setelah itu refactor renderer gem dan board secara terukur.
+
+
+## Checkpoint Rebuild Material Gem dan Lantai Papan
+
+- **Target:** mengganti pendekatan ikon datar dan petak generik dengan material kristal berfaset dan lantai kuil berlapis.
+- **`src/render/sprites.js`:** palet material enam gem diperbarui; siluet diperjelas; ditambahkan girdle/bevel bertingkat, facet segitiga, crown table, pavilion shading, mineral inclusions deterministik, softbox reflection, sacred-geometry engraving, dan socket bevel.
+- **`src/render/canvas.js`:** permukaan board diganti menjadi slab basalt berlapis, stone courses, inset socket lip, bevel, chisel marks, grain deterministik, relief sun-stone, dan stepped-fret perimeter. Kontrak controller, input, engine, dan `drawGem(..., parity)` tetap dipertahankan.
+- **Cache:** sprites module dinaikkan ke v10 dan entry canvas ke v8.
+- **Commit:** `5120c77ef7c8d9ed43b6b17324cdc1a06d258020` (gem), `20b486790ce3db6f62040f638655455eda4b38b9` (board), `e70010dcb6a94cf787f0ffe097cf8b19196dd1f9` (module cache), `6219f94c836e4a5f4a4c88221940f33834d9c8f9` (entry cache).
+- **Verifikasi:** perubahan di-commit ke `main`; kontrak `drawGem` dan argumen parity dipertahankan. Belum dijalankan pada browser/HP; kualitas visual, kompatibilitas Canvas API, dan frame pacing masih menunggu pengujian nyata.
+- **Sisa pekerjaan:** menu/map/result masih memakai runtime-injected CSS lama; HUD gameplay dan latar layar masih perlu art direction terpadu; board saat ini masih procedural Canvas dan belum menggunakan texture asset produksi.
+- **Checkpoint berikutnya:** konsolidasikan runtime CSS layar splash/menu/map/result, lalu implementasikan backdrop kuil berlapis dan VFX material. Jalankan uji visual di HP sebelum menyatakan tahap selesai.
