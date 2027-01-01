@@ -5,7 +5,8 @@ const defaultSave = {
   currentLevel: 1,
   soundEnabled: true,
   stars: {},
-  bestScores: {}
+  bestScores: {},
+  boosters: { hammer: 2, rowBlast: 2 }
 };
 
 export function loadSave() {
@@ -18,7 +19,11 @@ export function loadSave() {
       currentLevel: Math.max(1, Number(parsed.currentLevel) || 1),
       soundEnabled: parsed.soundEnabled !== false,
       stars: parsed.stars && typeof parsed.stars === "object" ? parsed.stars : {},
-      bestScores: parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {}
+      bestScores: parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {},
+      boosters: {
+        hammer: Math.max(0, Number(parsed.boosters?.hammer ?? 2) || 0),
+        rowBlast: Math.max(0, Number(parsed.boosters?.rowBlast ?? 2) || 0)
+      }
     };
   } catch {
     return { ...defaultSave, stars: {}, bestScores: {} };
@@ -33,7 +38,11 @@ export function writeSave(next) {
     currentLevel: Math.max(1, Number(next?.currentLevel) || 1),
     soundEnabled: next?.soundEnabled !== false,
     stars: next?.stars && typeof next.stars === "object" ? next.stars : {},
-    bestScores: next?.bestScores && typeof next.bestScores === "object" ? next.bestScores : {}
+    bestScores: next?.bestScores && typeof next.bestScores === "object" ? next.bestScores : {},
+    boosters: {
+      hammer: Math.max(0, Number(next?.boosters?.hammer ?? 2) || 0),
+      rowBlast: Math.max(0, Number(next?.boosters?.rowBlast ?? 2) || 0)
+    }
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(safe));
