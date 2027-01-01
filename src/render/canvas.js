@@ -404,7 +404,7 @@ class AztecBoardController {
       ctx.restore();
       for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
         const tile = this.board[row]?.[col];
-        if (tile) this.sprites.drawGem(ctx, tile, tile.x * cellW, tile.y * cellH, Math.min(cellW, cellH), tile.scaleX, tile.scaleY, this.selected?.row === row && this.selected?.col === col);
+        if (tile) this.sprites.drawGem(ctx, tile, tile.x * cellW, tile.y * cellH, Math.min(cellW, cellH), tile.scaleX, tile.scaleY, this.selected?.row === row && this.selected?.col === col, (row + col) % 2);
       }
       this.particles.draw(ctx);
       if (this.hint && !this.paused) {
