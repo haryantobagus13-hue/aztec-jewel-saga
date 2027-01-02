@@ -20,7 +20,7 @@ class AztecBoardController {
     this.shake = new ScreenShake();
     this.level = null; this.board = []; this.score = 0; this.movesLeft = 0;
     this.selected = null; this.pointerStart = null; this.busy = false; this.gameEnded = false;
-    this.lastTime = 0; this.dpr = 1; this.size = 360; this.endTimer = null;
+    this.lastTime = 0; this.lastDrawTime = 0; this.dpr = 1; this.size = 360; this.endTimer = null;
     this.boardBaseCache = null; this.boardBaseKey = "";
     this.boosterMode = null; this.boosterInventory = loadSave().boosters || { hammer: 2, rowBlast: 2 };
     this.hint = null; this.hintTimer = null; this.paused = false;
@@ -385,6 +385,8 @@ class AztecBoardController {
   _loop(now) {
     const dt = Math.min(.05, (now - (this.lastTime || now)) / 1000);
     this.lastTime = now;
+    const drawFrame = now - this.lastDrawTime >= 1000 / 30;
+    if (drawFrame) this.lastDrawTime = now;
     if (!this.paused) { this.shake.update(dt); this.particles.update(dt); }
     for (const row of this.board) for (const tile of row) {
       if (!tile) continue;
@@ -397,7 +399,7 @@ class AztecBoardController {
       tile.scaleX += (1 - tile.scaleX) * Math.min(1, dt * 14);
       tile.scaleY += (1 - tile.scaleY) * Math.min(1, dt * 14);
     }
-    if (this.ctx && this.canvas) {
+    if (drawFrame && this.ctx && this.canvas) {
       const ctx = this.ctx, dpr = this.dpr || 1;
       const rect = this.canvas.getBoundingClientRect();
       const width = rect.width || this.size || 360, height = rect.height || width;
