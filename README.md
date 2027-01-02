@@ -1,0 +1,10 @@
+# Aztec Gem Crush
+
+Game cocokkan 3 bertema kuil Aztec: 30 level, peta, permata spesial, booster, suara dan musik. Berjalan offline.
+
+- Game: `app/src/main/assets/`
+- Jumlah langkah tiap level dihitung bot: `node tools/tune.js`
+- APK dibuat otomatis oleh GitHub Actions ("Buat APK"), unduh dari bagian Artifacts.
+- `test-only.keystore` hanya untuk APK uji coba. Rilis Play Store harus memakai kunci rahasia baru.
+
+Font: Cinzel, Cinzel Decorative, Nunito (SIL Open Font License).

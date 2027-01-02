@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Aztec Gem Crush</title>
+<meta name="claude:search" content="Aztec Gem Crush adalah game cocokkan 3 (match-3) berbahasa Indonesia bertema kuil Aztec. Pemain menjelajahi peta 30 level, menggeser permata, membuat permata spesial, dan memakai booster.">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<section id="home" class="screen"><div class="bg"></div>
+ <div class="logo"><span>Aztec</span><b>Gem Crush</b><i>Rahasia Kuil Matahari</i></div>
+ <div id="hero"></div><div id="homeBtns" class="tools"></div></section>
+<section id="map" class="screen"><div id="mapTop" class="topbar"></div><div id="scroll"><div id="path"></div></div></section>
+<section id="game" class="screen"><div class="bg dim"></div>
+ <div id="hud"><div class="medal"><b id="mv">0</b><small>Langkah</small></div><div class="goal"><small id="lv">Level</small><div id="goals"></div><div id="bar"><div id="fill"></div></div></div><div class="medal gold"><b id="sc">0</b><small>Skor</small></div></div>
+ <div id="boardBox"><canvas id="c"></canvas></div>
+ <div id="boosters" class="tools"></div></section>
+<div id="modal"><div id="card"></div></div>
+<div id="embers"></div>
+<script src="logic.js"></script><script src="levels.js"></script><script src="audio.js"></script><script src="art.js"></script><script src="game.js"></script>
+</body></html>
