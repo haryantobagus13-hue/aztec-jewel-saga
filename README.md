@@ -320,3 +320,15 @@ Perubahan SVG sebelumnya **belum menghasilkan perubahan desain gameplay yang ber
 - [x] File lama yang dihapus telah dipastikan tidak menjadi dependensi langsung dari entry gameplay.
 - [ ] Belum ada screenshot browser setelah refactor ini dan belum ada pengukuran FPS perangkat. Uji HP tetap wajib sebelum menyatakan hasil visual/performa lolos.
 - **Checkpoint aktif:** crystal atlas transparan + board socket tunggal; catatan tahap sebelumnya adalah sejarah, bukan implementasi renderer aktif.
+
+
+## Checkpoint Dark Cinematic Gemstones — 2 Januari 2027
+
+- **Arah seni:** suasana obsidian gelap, antique gold yang lebih redup, dan permata menjadi titik fokus dengan volume optik yang lebih kuat.
+- **`src/render/sprites.js`:** keenam mineral kini memiliki palet, siluet, dan facet topology tersendiri: jade/step emerald, turquoise/radial round, ruby/cushion crown, amber/octagonal sun, amethyst/kite chevron, sunstone/marquise flame. Ditambah dark pavilion, girdle/bevel, pantulan softbox, internal caustic dan bloom terkendali. Ukiran pusat permanen dihilangkan.
+- **`src/render/canvas.js`:** warna dasar papan digeser ke obsidian/charcoal, vignette diperkuat, detail emas dikurangi agar tidak bersaing dengan batu.
+- **`styles/theme.css`:** latar gameplay, header, HUD dan frame papan dibuat lebih gelap; aksen emas lebih antik dan rendah saturasi. Kontras teks utama tetap dijaga.
+- **Cache bust:** entry HTML menggunakan CSS v10 dan canvas v13; canvas mengimpor sprites v13.
+- **Commit:** atlas `dadc5b1`; papan `94f7624`; UI `561c404`; cache entry `99ebf62`; cache atlas `df2d711`.
+- **Kompatibilitas:** nama enam jenis gem diverifikasi sama dengan `DEFAULT_GEMS`; signature `drawGem` dipertahankan.
+- **Belum diverifikasi:** belum ada screenshot render dari browser sesudah commit atau benchmark FPS di perangkat. Warna dan bentuk masih perlu penilaian visual dari HP sebelum dianggap final.
