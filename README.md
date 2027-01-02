@@ -285,3 +285,38 @@ Perubahan SVG sebelumnya **belum menghasilkan perubahan desain gameplay yang ber
 - **Commit:** `69d71f69df63741d7fa02f4cacdf97d4cb82a36e` (atlas), `bdcbffcb6560857def53e037656245ad3fa50716` (board cache), `e3196f2511215d72b31701107a6f9127ba7252fd` (DPR/WebGL), `760184684636655868be490fce743b2b6bf0e41c` dan `c1c6e8ebb88addf4f0519981fcb93d78e31e4044` (cache bust).
 - **Verifikasi:** file sudah diambil ulang dari GitHub; drawGem tetap memakai signature yang sama. Belum ada pengukuran FPS/profiling browser nyata, jadi peningkatan performa masih harus dikonfirmasi di HP.
 - **Catatan risiko:** OffscreenCanvas digunakan bila tersedia, dengan fallback HTMLCanvasElement. Efek WebGL dilepas dari gameplay; efek burst tetap memakai ParticlePool Canvas.
+
+
+## Checkpoint Refactor Crystal Renderer — 2 Januari 2027
+
+### Arah visual baru
+- Screenshot uji HP menunjukkan hasil sebelumnya masih tampak seperti badge/lencana: ikon permata terlalu kecil, detail pusat terlalu ramai, dan gem menggambar socket sendiri di atas socket papan.
+- `src/render/sprites.js` diganti menjadi satu atlas Canvas kristal transparan: enam potongan/siluet berbeda, bidang faset lebar, table reflection, highlight studio, rim presisi, dan bloom lembut yang dibuat sekali per sprite. Tidak ada glyph/ukiran pusat pada batu standar.
+- Renderer gem sekarang hanya menggambar kristal; bingkai slot berasal dari papan. Ini menghilangkan dua lapis bingkai yang saling menumpuk.
+
+### Pembersihan kode tumpang tindih
+- Menghapus `src/render/webgl-fx.js` yang sudah tidak dipakai oleh gameplay.
+- Menghapus `src/screens/gameplay.js`, file placeholder kosong yang tidak diimpor.
+- Menghapus enam SVG gem lama karena renderer runtime tidak lagi memuatnya.
+- Menghapus selector `#webgl-fx-canvas` dari `styles/theme.css`.
+- Engine grid/match/cascade/booster, controller gameplay, HUD, input, dan progres save tetap dipertahankan.
+
+### Performa
+- Board base dan sprite kristal tetap menggunakan cache bitmap.
+- Render papan dibatasi 30 draw frame/detik; loop animasi dan update partikel tetap memakai requestAnimationFrame agar gerakan tidak tergantung timer kasar.
+- DPR canvas maksimum 1.5 tetap dipakai.
+
+### File dan commit
+- `src/render/sprites.js`: `eb499ed2e6170a6d3793698d08cf40d3fe906210`.
+- `src/render/canvas.js` frame cap: `b4c1d9b7a9be402302c195c66b3ea499fc74a19a`.
+- Hapus styling WebGL: `9546445d0d4fceb97f9be11e672dfa90013c4658`.
+- Entry/cache: `94687d4200d018d1eae2a0bed85b3a49c485a383`, `e62e97de36ddaa889f306391a55a929b71040ba9`.
+- Hapus renderer WebGL dan placeholder: `af9244290aa8baa65b105aebb007915ce09743c0`, `551b80aa35a4828db928839cb5d7a70468c76d3d`.
+- Hapus enam SVG lama: `b3bfecc1c28d97f062812a5b0cb30ef453ef4708`, `c987a821f8322409860d30e1d3142402f1e70f92`, `8ee49d36a0bab7de0bf15bf989479016748906ee`, `84208a07674765fe769bfdbe7ccd9e41a55dd1da`, `60cd56279c745ecd10133e8cf82946ab66170152`, `fc70d6e3dd32aa9090cb1549f4c95b642e36a91f`.
+
+### Verifikasi dan batasan
+- [x] Kontrak `drawGem(ctx,tile,x,y,size,scaleX,scaleY,isSelected,parity)` dipertahankan agar controller tidak perlu diubah.
+- [x] Entry HTML menggunakan canvas v12; canvas mengimpor atlas v12; stylesheet v9.
+- [x] File lama yang dihapus telah dipastikan tidak menjadi dependensi langsung dari entry gameplay.
+- [ ] Belum ada screenshot browser setelah refactor ini dan belum ada pengukuran FPS perangkat. Uji HP tetap wajib sebelum menyatakan hasil visual/performa lolos.
+- **Checkpoint aktif:** crystal atlas transparan + board socket tunggal; catatan tahap sebelumnya adalah sejarah, bukan implementasi renderer aktif.
