@@ -120,7 +120,9 @@ async function win(id){over=true;busy=true;coach=null;const left=G.moves,total=G
   if(pool.length)say('PESTA KUIL!',W/2,W*.3,S*.8,1.5);
   for(const t of pool){t.s=1+Math.random()*3|0;t.born=performance.now();forced.push(t);G.moves--;burst(t.x,t.y,t.c);Sfx.tap();hud();await wait(130);if(id!==gameId)return}
   G.moves=0;hud();await wait(350);if(id!==gameId)return;
-  if(forced.length&&!(await cascade({forced,pivot:[],fx:[]},id)))return;
+  // semua permata sakti di papan ikut meledak: sisa permainan maupun bonus, sampai habis
+  for(let k=0;k<20;k++){const specials=G.grid.flat().filter(t=>t.s);if(!specials.length)break;
+    if(!(await cascade({forced:specials,pivot:[],fx:[]},id)))return}
   await wait(700);if(id!==gameId)return;
   modal(n===COUNT?'Kuil Ditaklukkan!':'Level Selesai!',`<div class="stars">${[0,1,2].map(i=>`<img src="${src(i<stars?'star':'star0')}" alt="" style="animation-delay:${.3+i*.35}s">`).join('')}</div><img class="hero" src="${src('hero_win')}" alt=""><div class="big-score">${fmt(G.score)}</div><p>Sisa ${left} langkah</p>${gift}`,
    [tool('map','Peta','blue',map),tool('redo','Ulangi','orange',()=>start(cur)),...(n<COUNT?[tool('next','Berikutnya','green',()=>{map();intro(cur+1)})]:[])]);
