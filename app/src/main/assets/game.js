@@ -7,15 +7,15 @@ const COUNT=MOVES.length,def=i=>levelDef(i,MOVES[i]);
 const fmt=n=>n.toLocaleString('id-ID');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let G=null,cur=0,busy=false,over=false,gameId=0,screen='home';
-let W=0,F=0,S=0,D=1,sprites=[],sun,bg,parts=[],texts=[],shake=0,flash=0,sel=null,hammer=false,lastTouch=0,hint=null,shown=0;
+let W=0,F=0,S=0,D=1,sprites=[],sun,fire,bg,frameImg,parts=[],texts=[],shake=0,flash=0,sel=null,hammer=false,lastTouch=0,hint=null,shown=0;
 
 /* ---------- tombol & layar ---------- */
 function tool(icon,label,cls,fn,badge){const d=document.createElement('div');d.className='tool';
-  d.innerHTML=`<button class="ic ${cls}" aria-label="${label}">${ICON[icon]}${badge===undefined?'':`<i class="badge">${badge}</i>`}</button><span>${label}</span>`;
+  d.innerHTML=`<button class="ic ${cls}" aria-label="${label}"><img src="${src('b_'+icon)}" alt="">${badge===undefined?'':`<i class="badge">${badge}</i>`}</button><span>${label}</span>`;
   d.firstChild.onclick=e=>{Sfx.init();Sfx.tap();fn(e)};return d}
 const toggle=(k,icon,label)=>tool(icon,label,'blue'+(save[k]?'':' off'),e=>{save[k]=!save[k];Sfx.set(k,save[k]);e.currentTarget.classList.toggle('off',!save[k]);persist()});
 function show(id){screen=id;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
-function modal(title,html,tools,red){const c=$('card');c.innerHTML=`<div class="ribbon ${red?'red':''}">${title}</div>${html}<div class="tools"></div>`;c.querySelector('.tools').append(...tools);$('modal').classList.add('on')}
+function modal(title,html,tools){const c=$('card');c.innerHTML=`<div class="ribbon">${title}</div><div class="body">${html}<div class="tools"></div></div>`;c.querySelector('.tools').append(...tools);$('modal').classList.add('on')}
 const closeModal=()=>$('modal').classList.remove('on');
 
 function home(){gameId++;closeModal();show('home');const b=$('homeBtns');b.innerHTML='';
@@ -23,50 +23,41 @@ function home(){gameId++;closeModal();show('home');const b=$('homeBtns');b.inner
 
 /* ---------- peta ---------- */
 const ZONES=['Hutan Jaguar','Sungai Quetzal','Kuil Matahari'];
-const PYR='<svg class="deco" viewBox="0 0 100 70"><path d="M5 68h90V55H83V43H71V31H59V18H41v13H29v12H17v12H5z" fill="#b98a4a" stroke="#5a3a14" stroke-width="2"/><path d="M44 68l3-50h6l3 50z" fill="#6b4a20"/></svg>';
-const PALM='<svg class="deco" viewBox="0 0 100 100"><path d="M46 95q8-30 2-55h8q8 30 0 55z" fill="#7a4a20"/><g fill="#1fb06a" stroke="#0a5f45"><path d="M52 42Q20 20 4 44Q30 34 52 42Z"/><path d="M52 42Q84 18 97 46Q72 34 52 42Z"/><path d="M52 42Q30 4 16 12Q40 18 52 42Z"/><path d="M52 42Q72 2 88 12Q62 18 52 42Z"/></g></svg>';
+// titik di sepanjang jalan pada gambar bg_map1 (941x1672), dari bawah ke atas
+const ROAD=[[590,1385],[665,1240],[660,1100],[545,990],[395,885],[355,800],[450,745],[600,705],[680,610],[590,530],[455,470],[470,405],[590,370],[640,310]];
+function spread(pts,n){const len=[0];for(let i=1;i<pts.length;i++)len[i]=len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  return Array.from({length:n},(_,k)=>{const d=len[len.length-1]*k/(n-1);let i=1;while(i<pts.length-1&&len[i]<d)i++;const f=(d-len[i-1])/(len[i]-len[i-1]);return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]})}
 function map(){gameId++;closeModal();show('map');
   const top=$('mapTop');top.innerHTML='';const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
-  const h=document.createElement('button');h.className='ic orange';h.innerHTML=ICON.home;h.onclick=()=>{Sfx.tap();home()};
-  top.append(h);top.insertAdjacentHTML('beforeend',`<h2>Peta Kuil</h2><h2>★ ${total}</h2>`);
-  const p=$('path'),w=Math.min(innerWidth,520),gap=112,H=COUNT*gap+230;p.innerHTML='';p.style.height=H+'px';
-  const pos=i=>[w/2+Math.sin(i*.95)*w*.29,H-110-i*gap];
-  let d='';for(let i=0;i<COUNT;i++){const[x,y]=pos(i);if(!i)d=`M${x} ${y}`;else{const[px,py]=pos(i-1);d+=`C${px} ${py-gap/2} ${x} ${y+gap/2} ${x} ${y}`}}
-  const bands=['#0f6b4a','#10628a','#8a4a24'];let bandsvg='';for(let z=0;z<3;z++)bandsvg+=`<rect x="0" y="${z===2?0:H-(z+1)*10*gap-60}" width="${w}" height="${10*gap+(z===0?300:z===2?200:0)}" fill="${bands[z]}"/>`;
-  p.innerHTML=`<svg width="${w}" height="${H}">${bandsvg}<path d="${d}" fill="none" stroke="#5a3a14" stroke-width="30" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e9c585" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b3741f" stroke-width="22" stroke-dasharray="3 22"/></svg>`;
-  for(let i=0;i<COUNT;i++){const[x,y]=pos(i);
-    if(i%2===0){p.insertAdjacentHTML('beforeend',(i%4?PYR:PALM).replace('class="deco"',`class="deco" style="top:${y-50}px;${x>w/2?'left:10px':'right:10px'}"`))}
-    if(i%10===0)p.insertAdjacentHTML('beforeend',`<div class="zone" style="top:${y+46}px">${ZONES[i/10]}</div>`);
-    const n=document.createElement('button'),st=save.stars[i+1]||0,locked=i+1>save.unlocked;
-    n.className='node'+(locked?' lock':i+1===save.unlocked&&!st?' now':st?' done':'');n.style.left=x+'px';n.style.top=y+'px';
-    n.innerHTML=locked?ICON.lock:(i+1)+(st?`<em>${'★'.repeat(st)}</em>`:'');if(!locked)n.onclick=()=>{Sfx.init();Sfx.tap();intro(i)};p.append(n)}
-  const at=pos(Math.min(save.unlocked,COUNT)-1)[1];$('scroll').scrollTop=at-$('scroll').clientHeight*.6}
+  const h=document.createElement('button');h.className='ic';h.setAttribute('aria-label','Beranda');h.innerHTML=`<img src="${src('b_home')}" alt="">`;h.onclick=()=>{Sfx.init();Sfx.tap();home()};
+  top.append(h);top.insertAdjacentHTML('beforeend',`<h2>Peta Kuil</h2><h2 class="stat"><img src="${src('star')}" alt="bintang">${total}</h2>`);
+  const p=$('path'),w=Math.min(innerWidth,520),sec=Math.round(w*1672/941),zones=Math.ceil(COUNT/10),step_=sec*.94,H=Math.round(sec+step_*(zones-1));p.innerHTML='';p.style.height=H+'px';
+  const pos=[];
+  for(let z=0;z<zones;z++){const y0=Math.round(H-sec-z*step_);p.insertAdjacentHTML('afterbegin',`<img class="zbg" src="${src('bg_map'+(z+1))}" alt="" style="top:${y0}px;height:${sec}px">`);
+    const pts=z===0?spread(ROAD,10).map(([x,y])=>[x*w/941,y0+y*w/941]):Array.from({length:10},(_,i)=>[w/2+Math.sin(i*1.05+.4)*w*.27,y0+sec*(.86-i*.076)]);
+    pos.push(...pts);
+    if(z){const d='M'+pts.map(q=>q.join(' ')).join(' L');p.insertAdjacentHTML('beforeend',`<svg class="trail" width="${w}" height="${H}"><path d="${d}" fill="none" stroke="#3a2406cc" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ffd45c" stroke-width="9" stroke-dasharray="2 16" stroke-linecap="round"/></svg>`)}
+    p.insertAdjacentHTML('beforeend',`<div class="zone" style="top:${z?y0+sec*.91:y0+sec-76}px">${ZONES[z]}</div>`)}
+  for(let i=0;i<COUNT;i++){const[x,y]=pos[i],n=document.createElement('button'),st=save.stars[i+1]||0,locked=i+1>save.unlocked;
+    n.className='node '+(locked?'lock':i+1===save.unlocked&&!st?'now':'done');n.style.left=x+'px';n.style.top=y+'px';n.setAttribute('aria-label','Level '+(i+1)+(locked?' terkunci':''));
+    n.innerHTML=locked?'':(i+1)+(st?`<em>${`<img src="${src('star')}" alt="">`.repeat(st)}</em>`:'');if(!locked)n.onclick=()=>{Sfx.init();Sfx.tap();intro(i)};p.append(n)}
+  $('scroll').scrollTop=pos[Math.min(save.unlocked,COUNT)-1][1]-$('scroll').clientHeight*.62}
 
 const goalText=L=>L.jade?'Pecahkan semua lantai giok':L.collect?'Kumpulkan permata yang diminta':'Raih '+fmt(L.target)+' poin';
 function goalHTML(L,state){if(L.jade)return`<span class="${state&&state.jadeLeft<=0?'ok':''}"><i class="jd"></i>${state?(state.jadeLeft<=0?'✓':state.jadeLeft):'Giok'}</span>`;
-  if(L.collect)return Object.entries(L.collect).map(([c,n])=>{const left=state?Math.max(0,n-state.got[c]):n;return`<span class="${left?'':'ok'}"><img src="${sprites[c].toDataURL()}" alt="${GEMNAME[c]}">${left||'✓'}</span>`}).join('');
+  if(L.collect)return Object.entries(L.collect).map(([c,n])=>{const left=state?Math.max(0,n-state.got[c]):n;return`<span class="${left?'':'ok'}"><img src="${src('gem'+c)}" alt="${GEMNAME[c]}">${left||'✓'}</span>`}).join('');
   return`<span>${state?fmt(Math.min(state.score,L.target))+' / ':''}${fmt(L.target)}</span>`}
-function intro(i){const L=def(i);if(!sprites.length)sprites=COL.map((_,c)=>gemSprite(c,48,2));
-  modal('Level '+(i+1),`${warrior()}<p>${goalText(L)}</p>${L.target?'':`<div id="goals2">${goalHTML(L)}</div>`}<p>${L.moves} langkah</p>`,
+function intro(i){const L=def(i);
+  modal('Level '+(i+1),`<img class="hero" src="${src('hero_win')}" alt=""><p>${goalText(L)}</p>${L.target?'':`<div id="goals2">${goalHTML(L)}</div>`}<p>${L.moves} langkah</p>`,
    [tool('close','Tutup','red',closeModal),tool('play','Mulai','green',()=>start(i))])}
 
 /* ---------- papan ---------- */
-function resize(){const box=$('boardBox'),w=Math.min(box.clientWidth-8,box.clientHeight-8,512);if(w<80)return;W=w;F=Math.round(W*.052);S=(W-2*F)/N;D=devicePixelRatio||1;
-  cv.style.width=cv.style.height=W+'px';cv.width=cv.height=Math.round(W*D);sprites=COL.map((_,c)=>gemSprite(c,S,D));sun=sunSprite(S,D);makeBoard()}
+function resize(){const box=$('boardBox'),w=Math.floor(Math.min(box.clientWidth,box.clientHeight,520));if(w<80)return;W=w;F=Math.round(W*.094);S=(W-2*F)/N;D=devicePixelRatio||1;
+  cv.style.width=cv.style.height=W+'px';cv.width=cv.height=Math.round(W*D);sprites=COL.map((_,c)=>sprite('gem'+c,S,D,.96,true));sun=sprite('sun',S,D,1.02,true);fire=sprite('fire',S*1.3,D,1,false);makeBoard()}
 function makeBoard(){bg=document.createElement('canvas');bg.width=bg.height=Math.round(W*D);const c=bg.getContext('2d');c.scale(D,D);
-  const st=c.createLinearGradient(0,0,W,W);st.addColorStop(0,'#d9b36a');st.addColorStop(.5,'#8a6630');st.addColorStop(1,'#c49a52');c.fillStyle=st;c.beginPath();c.roundRect(0,0,W,W,F*.8);c.fill();
-  c.strokeStyle='#3a2406';c.lineWidth=2;c.stroke();
-  for(let side=0;side<4;side++){c.save();c.translate(W/2,W/2);c.rotate(side*Math.PI/2);c.translate(-W/2,-W/2);
-    const u=(W-F*2.4)/12;for(let k=0;k<12;k++){const x=F*1.2+k*u,y=F*.18,h=F*.64;
-      c.fillStyle=k%2?'#0f8a74':'#b3243f';c.fillRect(x+u*.1,y,u*.8,h);c.strokeStyle='#ffe9a8';c.lineWidth=1.3;c.beginPath();
-      if(k%2){c.moveTo(x+u*.18,y+h*.85);c.lineTo(x+u*.18,y+h*.15);c.lineTo(x+u*.8,y+h*.15);c.lineTo(x+u*.8,y+h*.65);c.lineTo(x+u*.42,y+h*.65);c.lineTo(x+u*.42,y+h*.45)}
-      else{c.moveTo(x+u*.16,y+h*.82);for(let q=0;q<3;q++){c.lineTo(x+u*(.16+q*.11),y+h*(.82-q*.22));c.lineTo(x+u*(.27+q*.11),y+h*(.82-q*.22))}c.lineTo(x+u*.6,y+h*.16);c.lineTo(x+u*.82,y+h*.82)}
-      c.stroke()}c.restore()}
-  for(const[x,y]of[[F*.62,F*.62],[W-F*.62,F*.62],[F*.62,W-F*.62],[W-F*.62,W-F*.62]]){c.fillStyle='#ffc93b';c.strokeStyle='#5a2b00';c.lineWidth=1.5;c.beginPath();for(let i=0;i<20;i++){const a=i*Math.PI/10,q=F*(i%2?.46:.62);c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill();c.stroke();c.fillStyle='#0f8a74';c.beginPath();c.arc(x,y,F*.27,0,7);c.fill();c.stroke()}
-  c.fillStyle='#160e08';c.fillRect(F-3,F-3,N*S+6,N*S+6);
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const l=(x+y)%2?27:21,X=F+x*S,Y=F+y*S,gr=c.createLinearGradient(X,Y,X+S,Y+S);gr.addColorStop(0,`hsl(30 24% ${l+7}%)`);gr.addColorStop(1,`hsl(26 28% ${l-6}%)`);c.fillStyle=gr;c.beginPath();c.roundRect(X+1.2,Y+1.2,S-2.4,S-2.4,S*.12);c.fill();c.strokeStyle='#ffe0a01c';c.lineWidth=1;c.stroke()}
-  for(let i=0;i<2200;i++){c.fillStyle=Math.random()<.6?'#00000038':'#ffe6b01a';const q=Math.random()*2+.5;c.fillRect(F+Math.random()*N*S,F+Math.random()*N*S,q,q)}
-  c.strokeStyle='#ffd93b';c.lineWidth=2;c.strokeRect(F-3,F-3,N*S+6,N*S+6)}
+  c.fillStyle='#17110c';c.fillRect(F*.6,F*.6,W-F*1.2,W-F*1.2);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=F+x*S,Y=F+y*S;c.drawImage(IMG.stone,X,Y,S,S);if((x+y)%2){c.fillStyle='#ffd98a1c';c.fillRect(X+S*.06,Y+S*.06,S*.88,S*.88)}else{c.fillStyle='#0003';c.fillRect(X,Y,S,S)}}
+  frameImg=document.createElement('canvas');frameImg.width=frameImg.height=bg.width;const f=frameImg.getContext('2d');f.scale(D,D);f.drawImage(IMG.frame,0,0,W,W)}
 
 function move(t,fx,fy,d,bounce){t.a={fx,fy,t0:performance.now(),d,bounce}}
 const px=x=>F+(x+.5)*S;
@@ -78,7 +69,7 @@ function boosters(){const b=$('boosters');b.innerHTML='';
    tool('plus','+5 Langkah','green',()=>{if(busy||over||!save.inv.plus)return;save.inv.plus--;G.moves+=5;persist();Sfx.star(1);boosters();hud()},save.inv.plus),
    tool('pause','Jeda','',pause))}
 function pause(){if(over)return;modal('Jeda','<p>Penjaga kuil menunggu.</p>',[toggle('sound','sound','Suara'),toggle('music','music','Musik')]);
-  const row=document.createElement('div');row.className='tools';row.append(tool('map','Peta','red',map),tool('redo','Ulangi','orange',()=>start(cur)),tool('play','Lanjut','green',closeModal));$('card').append(row)}
+  const row=document.createElement('div');row.className='tools';row.append(tool('map','Peta','red',map),tool('redo','Ulangi','orange',()=>start(cur)),tool('play','Lanjut','green',closeModal));$('card').querySelector('.body').append(row)}
 function hud(){if(!G)return;const L=G.level;$('mv').textContent=G.moves;$('goals').innerHTML=goalHTML(L,G);
   let p;if(L.target)p=G.score/L.target;else if(L.collect){const e=Object.entries(L.collect);p=e.reduce((a,[c,n])=>a+Math.min(1,G.got[c]/n),0)/e.length}else p=1-G.jadeLeft/Math.max(1,jadeStart)
   $('fill').style.width=Math.min(100,p*100)+'%'}
@@ -118,11 +109,11 @@ async function win(id){over=true;const left=G.moves,total=G.level.moves,stars=le
   let gift='';if(first){const k=['hammer','shuffle','plus'][n%3];save.inv[k]++;gift=`<p>Hadiah 3 bintang: +1 ${{hammer:'Palu',shuffle:'Acak',plus:'+5 Langkah'}[k]}</p>`}persist();Sfx.win();
   for(let i=0;i<5;i++){for(let j=0;j<4;j++)burst(Math.random()*7,Math.random()*7,(Math.random()*6)|0);shake=10;await wait(220);if(id!==gameId)return}
   await wait(500);if(id!==gameId)return;
-  modal(n===COUNT?'Kuil Ditaklukkan!':'Level Selesai!',`<div class="stars">${[0,1,2].map(i=>i<stars?`<u style="animation-delay:${.3+i*.35}s">★</u>`:'<s>★</s>').join('')}</div>${warrior()}<div class="big-score">${fmt(G.score)}</div><p>Sisa ${left} langkah</p>${gift}`,
+  modal(n===COUNT?'Kuil Ditaklukkan!':'Level Selesai!',`<div class="stars">${[0,1,2].map(i=>`<img src="${src(i<stars?'star':'star0')}" alt="" style="animation-delay:${.3+i*.35}s">`).join('')}</div><img class="hero" src="${src('hero_win')}" alt=""><div class="big-score">${fmt(G.score)}</div><p>Sisa ${left} langkah</p>${gift}`,
    [tool('map','Peta','blue',map),tool('redo','Ulangi','orange',()=>start(cur)),...(n<COUNT?[tool('next','Berikutnya','green',()=>{map();intro(cur+1)})]:[])]);
   for(let i=0;i<stars;i++)setTimeout(()=>id===gameId&&Sfx.star(i),400+i*350)}
-function lose(){over=true;Sfx.lose();modal('Langkah Habis',`${warrior()}<p>Sedikit lagi! Coba sekali lagi.</p><div id="goals2">${goalHTML(G.level,G)}</div>`,
-  [tool('map','Peta','blue',map),tool('redo','Ulangi','orange',()=>start(cur)),...(save.inv.plus?[tool('plus','+5 Langkah','green',()=>{save.inv.plus--;persist();G.moves+=5;over=false;busy=false;closeModal();boosters();hud()},save.inv.plus)]:[])],true)}
+function lose(){over=true;Sfx.lose();modal('Langkah Habis',`<img class="hero" src="${src('hero_lose')}" alt=""><p>Sedikit lagi! Coba sekali lagi.</p><div id="goals2">${goalHTML(G.level,G)}</div>`,
+  [tool('map','Peta','blue',map),tool('redo','Ulangi','orange',()=>start(cur)),...(save.inv.plus?[tool('plus','+5 Langkah','green',()=>{save.inv.plus--;persist();G.moves+=5;over=false;busy=false;closeModal();boosters();hud()},save.inv.plus)]:[])])}
 
 /* ---------- sentuhan ---------- */
 let down=null;
@@ -144,17 +135,16 @@ function drawTile(t,n){let x=t.x,y=t.y,sx=1,sy=1,rot=0;const a=t.a;
   const picked=sel&&sel[0]===t.x&&sel[1]===t.y,hinted=hint&&hint.some(h=>h[0]===t.x&&h[1]===t.y);
   if(picked||hinted){sx=sy=1.08+Math.sin(n/120)*.09;g.fillStyle=picked?'#fff7':'#5ff2d655';g.beginPath();g.arc(px(x),px(y),S*.5,0,7);g.fill()}
   if(y<-.6)return;g.save();g.translate(px(x),px(y)+S*(1-sy)*.4);g.rotate(rot);g.scale(sx,sy);
-  if(t.s===4||t.c<0){g.rotate(n/900);g.drawImage(sun,-S/2,-S/2,S,S)}else{g.drawImage(sprites[t.c],-S/2,-S/2,S,S);
-    if(t.s===1||t.s===2){if(t.s===2)g.rotate(Math.PI/2);g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,240,170,${.6+Math.sin(n/160)*.25})`;for(const o of[-.2,0,.2])g.fillRect(-S*.4,o*S-S*.035,S*.8,S*.07)}
-    else if(t.s===3){g.globalCompositeOperation='lighter';g.strokeStyle='#ffe45c';g.lineWidth=S*.07;g.setLineDash([S*.14,S*.1]);g.lineDashOffset=n/30;g.beginPath();g.arc(0,0,S*(.4+Math.sin(n/140)*.04),0,7);g.stroke()}}
+  if(t.s===4||t.c<0){g.rotate(n/900);g.drawImage(sun,-S/2,-S/2,S,S)}else{if(t.s===3){const k=1.3+Math.sin(n/90)*.07;g.drawImage(fire,-S*k/2,-S*k/2-S*.04,S*k,S*k)}g.drawImage(sprites[t.c],-S/2,-S/2,S,S);
+    if(t.s===1||t.s===2){if(t.s===2)g.rotate(Math.PI/2);g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,240,170,${.6+Math.sin(n/160)*.25})`;for(const o of[-.2,0,.2])g.fillRect(-S*.4,o*S-S*.035,S*.8,S*.07)}}
   g.restore()}
 let last=0;
 function frame(n){requestAnimationFrame(frame);const dt=Math.min(3,(n-last)/16.7||1);last=n;if(screen!=='game'||!G||!bg)return;
   g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,W);if(shake>.2){g.translate((Math.random()-.5)*shake*.5,(Math.random()-.5)*shake*.5);shake*=.87}
   g.drawImage(bg,0,0,W,W);g.save();g.beginPath();g.rect(F,F,N*S,N*S);g.clip();
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=G.jade[y][x];if(!v)continue;const X=F+x*S+2,Y=F+y*S+2,gr=g.createLinearGradient(X,Y,X+S,Y+S);gr.addColorStop(0,v>1?'#3fd6a8':'#9dffe0');gr.addColorStop(1,v>1?'#05543f':'#129a74');g.fillStyle=gr;g.globalAlpha=.9;g.beginPath();g.roundRect(X,Y,S-4,S-4,S*.16);g.fill();g.globalAlpha=1;g.strokeStyle='#eafff6';g.lineWidth=v>1?3:1.5;g.stroke()}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=G.jade[y][x];if(!v)continue;const X=F+x*S,Y=F+y*S;g.globalAlpha=.88;g.drawImage(IMG.jade,X,Y,S,S);g.globalAlpha=1;if(v>1){g.fillStyle='#00241c66';g.fillRect(X+S*.1,Y+S*.1,S*.8,S*.8);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(X+S*.14,Y+S*.14,S*.72,S*.72)}}
   if(!busy&&!over&&!hint&&n-lastTouch>5000)hint=findMove(G);
-  for(const row of G.grid)for(const t of row)drawTile(t,n);g.restore();
+  for(const row of G.grid)for(const t of row)drawTile(t,n);g.restore();g.drawImage(frameImg,0,0,W,W);
   parts=parts.filter(p=>p.l>0);
   for(const p of parts){p.l-=({flash:.09,ring:.05,dust:.025,spark:.035,shard:.018,row:.045,col:.045,wave:.04,bolt:.04})[p.k]*dt;if(p.l<=0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;const al=Math.max(0,p.l);
    g.globalCompositeOperation=p.k==='shard'||p.k==='dust'?'source-over':'lighter';g.globalAlpha=al;
@@ -175,7 +165,6 @@ function frame(n){requestAnimationFrame(frame);const dt=Math.min(3,(n-last)/16.7
 window.onBack=()=>{if($('modal').classList.contains('on')){if(over)map();else closeModal();return'ok'}if(screen==='game'){pause();return'ok'}if(screen==='map'){home();return'ok'}return'exit'};
 document.addEventListener('visibilitychange',()=>document.hidden?Sfx.pause():Sfx.resume());
 document.addEventListener('pointerdown',()=>Sfx.init(),{once:true});
-document.querySelectorAll('.bg').forEach(b=>b.innerHTML=scenery());$('hero').innerHTML=warrior();
 for(let i=0;i<22;i++)$('embers').insertAdjacentHTML('beforeend',`<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*9}s;animation-delay:${-Math.random()*12}s"></i>`);
 addEventListener('resize',()=>{if(screen==='game')resize()});
-home();requestAnimationFrame(frame);
+loadArt().then(()=>{home();requestAnimationFrame(frame)});
