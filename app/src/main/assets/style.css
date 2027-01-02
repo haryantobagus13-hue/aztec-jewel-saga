@@ -65,3 +65,6 @@ canvas{touch-action:none;filter:drop-shadow(0 12px 14px #000c)}
 .demo{display:flex;align-items:center;justify-content:center;gap:1px}.demo img{width:30px;height:30px;object-fit:contain}.demo img.res{width:42px;height:42px}.demo b{font:20px H,serif;margin:0 5px}
 .lshape{display:grid;grid-template-columns:repeat(3,26px);grid-auto-rows:26px}.lshape img{width:26px;height:26px;object-fit:contain}
 .burn{position:relative;width:46px;height:46px}.burn img{position:absolute;object-fit:contain}.burn img:first-child{inset:0;width:46px;height:46px}.burn img:last-child{left:9px;top:9px;width:28px;height:28px}
+.diff{font:14px H,serif!important;padding:3px 14px;border-radius:12px;color:#fff;background:#15803d}.diff.d2{background:#1d5fc4}.diff.d3{background:#c2560c}.diff.d4{background:#b01030}
+.node.lock.h3,.node.lock.h4,.node.h3,.node.h4{filter:drop-shadow(0 0 6px #ff3030) drop-shadow(0 5px 4px #000a)}
+#goals2{flex-wrap:wrap}#goals i,#goals2 i{font-style:normal}
