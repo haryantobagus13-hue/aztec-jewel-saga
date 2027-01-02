@@ -355,26 +355,26 @@ class AztecBoardController {
     canvas.width=Math.max(1,Math.ceil(width));canvas.height=Math.max(1,Math.ceil(height));
     const b=canvas.getContext("2d"),cellW=width/cols,cellH=height/rows;
     const slab=b.createLinearGradient(0,0,width,height);
-    slab.addColorStop(0,"#35463e");slab.addColorStop(.2,"#1c302d");slab.addColorStop(.55,"#101b20");slab.addColorStop(1,"#30261c");
+    slab.addColorStop(0,"#1b2929");slab.addColorStop(.2,"#101a20");slab.addColorStop(.55,"#080e15");slab.addColorStop(1,"#1b1518");
     b.fillStyle=slab;b.fillRect(0,0,width,height);
     const vignette=b.createRadialGradient(width*.5,height*.45,width*.08,width*.5,height*.5,width*.72);
-    vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(0,0,0,.38)");b.fillStyle=vignette;b.fillRect(0,0,width,height);
-    b.strokeStyle="rgba(229,194,125,.26)";b.lineWidth=Math.max(1,width*.012);b.strokeRect(width*.012,height*.012,width*.976,height*.976);
+    vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(0,0,0,.58)");b.fillStyle=vignette;b.fillRect(0,0,width,height);
+    b.strokeStyle="rgba(184,145,83,.2)";b.lineWidth=Math.max(1,width*.012);b.strokeRect(width*.012,height*.012,width*.976,height*.976);
     b.save();b.globalAlpha=.12;b.strokeStyle="#d7c28f";b.lineWidth=Math.max(.5,width*.002);
     for(let k=1;k<6;k++){const yy=height*k/6;b.beginPath();b.moveTo(0,yy);b.lineTo(width,yy+Math.sin(k*2.4)*height*.012);b.stroke();}b.restore();
     for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
       const x=col*cellW,y=row*cellH,pad=Math.max(1,cellW*.035),w=cellW-pad*2,h=cellH-pad*2,rad=Math.max(2,cellW*.085);
       const stone=b.createLinearGradient(x,y,x+cellW,y+cellH);
-      stone.addColorStop(0,(row+col)%2?"#34413a":"#26322f");stone.addColorStop(.48,(row+col)%2?"#1b2828":"#172225");stone.addColorStop(1,"#080f14");
+      stone.addColorStop(0,(row+col)%2?"#202a2b":"#182326");stone.addColorStop(.48,(row+col)%2?"#10191e":"#0d161b");stone.addColorStop(1,"#050a10");
       b.fillStyle=stone;b.beginPath();b.roundRect(x+pad,y+pad,w,h,rad);b.fill();
       b.strokeStyle="rgba(0,0,0,.9)";b.lineWidth=Math.max(1.4,cellW*.045);b.stroke();
       const bevel=b.createLinearGradient(x+pad,y+pad,x+cellW-pad,y+cellH-pad);
-      bevel.addColorStop(0,"rgba(238,211,151,.32)");bevel.addColorStop(.3,"rgba(196,165,106,.08)");bevel.addColorStop(1,"rgba(0,0,0,.72)");
+      bevel.addColorStop(0,"rgba(205,177,124,.22)");bevel.addColorStop(.3,"rgba(160,132,91,.055)");bevel.addColorStop(1,"rgba(0,0,0,.82)");
       b.strokeStyle=bevel;b.lineWidth=Math.max(.8,cellW*.022);b.stroke();
-      b.strokeStyle="rgba(223,205,160,.1)";b.lineWidth=Math.max(.55,cellW*.008);b.beginPath();b.roundRect(x+pad*2.2,y+pad*2.2,w-pad*2.4,h-pad*2.4,rad*.7);b.stroke();
-      b.strokeStyle="rgba(231,197,126,.2)";b.lineWidth=Math.max(.55,cellW*.008);const arm=cellW*.1;
+      b.strokeStyle="rgba(194,177,145,.065)";b.lineWidth=Math.max(.55,cellW*.008);b.beginPath();b.roundRect(x+pad*2.2,y+pad*2.2,w-pad*2.4,h-pad*2.4,rad*.7);b.stroke();
+      b.strokeStyle="rgba(189,151,94,.14)";b.lineWidth=Math.max(.55,cellW*.008);const arm=cellW*.1;
       for(const sx of [-1,1])for(const sy of [-1,1]){const px=x+cellW*.5+sx*cellW*.34,py=y+cellH*.5+sy*cellH*.34;b.beginPath();b.moveTo(px-sx*arm,py);b.lineTo(px,py);b.lineTo(px,py-sy*arm);b.stroke();}
-      b.fillStyle="rgba(224,190,127,.12)";
+      b.fillStyle="rgba(193,156,99,.075)";
       for(let k=0;k<3;k++){const fx=x+cellW*((((row*17+col*11+k*7)%29)+1)/31),fy=y+cellH*((((row*13+col*19+k*5)%23)+1)/25);b.fillRect(fx,fy,Math.max(.5,cellW/240),Math.max(.5,cellW/240));}
     }
     b.save();b.strokeStyle="rgba(244,207,126,.26)";b.lineWidth=Math.max(.8,width*.0035);const inset=width*.018,step=width*.045;
