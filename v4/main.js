@@ -24,7 +24,7 @@ function render(){const w=canvas.clientWidth,h=canvas.clientHeight;dpr=Math.min(
  ctx.save();ctx.shadowColor="#000b";ctx.shadowBlur=18;roundRect(boardX-9,boardY-9,side+18,side+18,22);let frame=ctx.createLinearGradient(0,boardY,0,boardY+side);frame.addColorStop(0,"#f3d27a");frame.addColorStop(.25,"#8b632a");frame.addColorStop(.55,"#d6ae55");frame.addColorStop(1,"#5e421d");ctx.fillStyle=frame;ctx.fill();ctx.restore();
  roundRect(boardX-3,boardY-3,side+6,side+6,16);ctx.fillStyle="#151c17";ctx.fill();roundRect(boardX,boardY,side,side,12);ctx.fillStyle="#090f0d";ctx.fill();
  for(let r=0;r<N;r++)for(let c=0;c<N;c++){let x=boardX+c*cell,y=boardY+r*cell;roundRect(x+1.8,y+1.8,cell-3.6,cell-3.6,Math.max(4,cell*.12));let tile=ctx.createLinearGradient(x,y,x+cell,y+cell);tile.addColorStop(0,"#3b3b2d");tile.addColorStop(.5,"#252a22");tile.addColorStop(1,"#111713");ctx.fillStyle=tile;ctx.fill();ctx.strokeStyle="#a58b50";ctx.globalAlpha=.48;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;drawGem(types[grid[r][c]],x+cell/2,y+cell/2,cell*.86);if(selected&&selected.r===r&&selected.c===c){ctx.strokeStyle="#fff0a1";ctx.lineWidth=3;roundRect(x+3,y+3,cell-6,cell-6,5);ctx.stroke()}}
- ctx.strokeStyle="#f5d98a";ctx.lineWidth=2;roundRect(boardX-5,boardY-5,side+10,side+10,17);ctx.stroke();ctx.restore()}
+ ctx.strokeStyle="#f5d98a";ctx.lineWidth=2;roundRect(boardX-5,boardY-5,side+10,side+10,17);ctx.stroke()}
 function hud(){ $("score").textContent=score.toLocaleString("id-ID");$("moves").textContent=moves;$("level").textContent=level;$("progress").style.width=Math.min(100,score/3000*100)+"%";$("target").textContent="3.000"}
 function swap(a,b){[grid[a.r][a.c],grid[b.r][b.c]]=[grid[b.r][b.c],grid[a.r][a.c]]}
 function resolve(set){if(!set.size){locked=false;return}locked=true;score+=set.size*100;hud();set.forEach(id=>grid[Math.floor(id/N)][id%N]=-1);setTimeout(()=>{for(let c=0;c<N;c++){let vals=[];for(let r=N-1;r>=0;r--)if(grid[r][c]>=0)vals.push(grid[r][c]);while(vals.length<N)vals.push(rand());for(let r=N-1;r>=0;r--)grid[r][c]=vals[N-1-r]}render();let m=matches();if(m.size)resolve(m);else locked=false;hud()},180)}
@@ -32,4 +32,4 @@ function tap(e){if(locked)return;const rect=canvas.getBoundingClientRect(),x=e.c
 canvas.addEventListener("pointerdown",tap);
 $("restart").onclick=()=>{score=0;moves=20;selected=null;locked=false;seed();hud();render();$("status").textContent="Permainan baru dimulai"};
 $("sound").onclick=()=>{sound=!sound;$("sound").textContent="Suara: "+(sound?"Aktif":"Mati")};
-$("target").textContent="3.000";seed();hud();render();new ResizeObserver(render).observe(canvas);
+seed();hud();render();new ResizeObserver(render).observe(canvas);
