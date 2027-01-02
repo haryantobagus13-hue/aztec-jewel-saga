@@ -1,8 +1,0 @@
-{
-  "gems": ["jade", "turquoise", "ruby", "amber", "amethyst", "sunstone"],
-  "levels": [
-    { "level": 1, "rows": 8, "cols": 8, "moves": 20, "targetScore": 1500, "stars": [1500, 2800, 4200] },
-    { "level": 2, "rows": 8, "cols": 8, "moves": 18, "targetScore": 2500, "stars": [2500, 4000, 6000] },
-    { "level": 3, "rows": 8, "cols": 8, "moves": 16, "targetScore": 3600, "stars": [3600, 5500, 7800] }
-  ]
-}
