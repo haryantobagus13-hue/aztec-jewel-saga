@@ -1,11 +1,11 @@
 :root {
   color-scheme: dark;
-  --obsidian-950: #07090d;
-  --obsidian-900: #0c1117;
-  --obsidian-800: #151d24;
-  --stone-700: #26302e;
-  --gold-500: #b98a3e;
-  --gold-300: #e8c77b;
+  --obsidian-950: #040609;
+  --obsidian-900: #080c12;
+  --obsidian-800: #10161d;
+  --stone-700: #1a2225;
+  --gold-500: #98703a;
+  --gold-300: #c6a66a;
   --gold-100: #fff0bd;
   --ivory: #f7f0df;
   --muted: #c4b89c;
@@ -18,8 +18,8 @@ html, body {
 }
 body {
   background:
-    radial-gradient(ellipse at 50% 15%, rgba(82,105,91,.22), transparent 42%),
-    radial-gradient(ellipse at 50% 100%, rgba(145,94,39,.12), transparent 48%),
+    radial-gradient(ellipse at 50% 18%, rgba(54,73,77,.13), transparent 43%),
+    radial-gradient(ellipse at 50% 100%, rgba(99,65,34,.075), transparent 48%),
     var(--obsidian-950);
 }
 .phone-frame {
@@ -27,8 +27,8 @@ body {
   width: min(100vw, calc(100dvh * 9 / 16)); height: 100dvh; margin: 0 auto;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   background:
-    radial-gradient(ellipse at 50% 24%, rgba(72,91,77,.2), transparent 52%),
-    linear-gradient(180deg, #111a1d 0%, #0b1116 48%, #07090d 100%);
+    radial-gradient(ellipse at 50% 24%, rgba(44,61,68,.14), transparent 52%),
+    linear-gradient(180deg, #0b1116 0%, #080d13 48%, #040609 100%);
 }
 .screen {
   display: none; width: 100%; height: 100%; min-height: 0;
@@ -39,15 +39,15 @@ body {
   position: relative; justify-content: flex-start; gap: clamp(9px, 1.7vh, 16px);
   min-height: 0; overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 47%, rgba(53,75,67,.2), transparent 48%),
-    linear-gradient(180deg, #10191c 0%, #0b1116 58%, #080b10 100%);
+    radial-gradient(ellipse at 50% 47%, rgba(40,57,65,.12), transparent 48%),
+    linear-gradient(180deg, #090e14 0%, #070b11 58%, #030508 100%);
 }
 .temple-header {
   position: relative; display: flex; flex: 0 0 auto; flex-direction: column; gap: 10px;
   padding: 15px 12px 13px; border: 1px solid rgba(232,199,123,.55); border-radius: 19px;
   background:
-    linear-gradient(135deg, rgba(90,73,43,.52), transparent 42%),
-    linear-gradient(145deg, #202722 0%, #111719 55%, #0b1014 100%);
+    linear-gradient(135deg, rgba(70,55,35,.4), transparent 42%),
+    linear-gradient(145deg, #171d1b 0%, #0d1216 55%, #070b10 100%);
   box-shadow: inset 0 1px 0 rgba(255,240,189,.18), inset 0 -12px 25px rgba(0,0,0,.28), 0 12px 28px #0008;
 }
 .temple-header::before, .temple-header::after {
@@ -63,8 +63,8 @@ body {
 }
 .hud-top { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
 .hud-box {
-  min-width: 0; padding: 9px 5px 8px; text-align: center; border: 1px solid #b58a48;
-  border-radius: 13px; background: linear-gradient(155deg, #3b3325, #1b1b17 58%, #111512);
+  min-width: 0; padding: 9px 5px 8px; text-align: center; border: 1px solid #947442;
+  border-radius: 13px; background: linear-gradient(155deg, #292319, #141513 58%, #090d0e);
   box-shadow: inset 0 1px 0 rgba(255,240,189,.23), inset 0 -5px 12px #0005, 0 4px 10px #0005;
 }
 .hud-box span { display: block; color: #d7c69f; font-size: 10px; letter-spacing: .16em; }
@@ -87,11 +87,11 @@ body {
   position: relative; isolation: isolate; flex: 0 1 auto; flex-shrink: 1;
   width: min(100%, calc(100vw - 32px), calc(100dvh - 230px));
   max-height: min(calc(100vw - 32px), 54dvh); aspect-ratio: 1;
-  margin: auto; padding: 7px; overflow: hidden; border: 4px solid #c49a50;
+  margin: auto; padding: 7px; overflow: hidden; border: 4px solid #a98449;
   border-radius: 25px;
-  background: linear-gradient(145deg,#5c4828 0%,#171b18 22%,#080d11 60%,#49351c 100%);
+  background: linear-gradient(145deg,#49391f 0%,#111719 22%,#05090e 60%,#302317 100%);
   outline: 1px solid rgba(255,232,166,.34);
-  box-shadow: 0 0 0 3px #493719, 0 18px 42px #000c, inset 0 0 0 2px rgba(255,237,185,.14), inset 0 0 24px #000;
+  box-shadow: 0 0 0 3px #332817, 0 18px 42px #000c, inset 0 0 0 2px rgba(255,237,185,.14), inset 0 0 24px #000;
 }
 #game-canvas {
   position: relative; z-index: 1; display: block; width: 100%; height: 100%;
