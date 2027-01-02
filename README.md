@@ -332,3 +332,12 @@ Perubahan SVG sebelumnya **belum menghasilkan perubahan desain gameplay yang ber
 - **Commit:** atlas `dadc5b1`; papan `94f7624`; UI `561c404`; cache entry `99ebf62`; cache atlas `df2d711`.
 - **Kompatibilitas:** nama enam jenis gem diverifikasi sama dengan `DEFAULT_GEMS`; signature `drawGem` dipertahankan.
 - **Belum diverifikasi:** belum ada screenshot render dari browser sesudah commit atau benchmark FPS di perangkat. Warna dan bentuk masih perlu penilaian visual dari HP sebelum dianggap final.
+
+
+## Checkpoint Mineral Geometry Renderer v14 — 2 Januari 2027
+
+- Renderer permata v13 yang menghasilkan bentuk visual seragam seperti ikon diganti, bukan ditumpuk, dengan geometri potongan mineral individual.
+- `src/render/sprites.js`: enam cut profile berbeda (emerald, brilliant, cushion, octagon, kite, marquise); tiap sisi crown dibangun sebagai facet dengan shading arah softbox, girdle/pavilion gelap, table facet, caustic lembut, bevel dan satu specular highlight.
+- Menghilangkan simbol/glyph pusat, ring glow berlebihan, dan outline dekoratif bergaya badge. Ukuran atlas dinaikkan ke 256px untuk downsampling lebih bersih; hasil tetap dicache per tipe dan special, sehingga geometri tidak dibuat ulang tiap frame.
+- `src/render/canvas.js` mengimpor atlas `sprites.js?v=14`; `index.html` memuat gameplay `canvas.js?v=14`.
+- **Status verifikasi:** perubahan berhasil di-commit. Belum ada screenshot pasca-render atau pengukuran FPS pada HP; klaim AAA-realistic maupun performa belum dapat dinyatakan lulus sebelum inspeksi perangkat.
