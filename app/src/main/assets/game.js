@@ -53,7 +53,7 @@ const OBS={
  brick:['Tembok Bata','Cocokkan permata di sebelah bata, atau ledakkan, sampai hancur.','Hancurkan bata'],
  grass:['Rumput Liar','Cocokkan permata di atas rumput untuk memotongnya. Kalau dibiarkan, rumput menjalar!','Bersihkan rumput']};
 const icons={};
-const obsIcon=k=>k==='jade'?src('jade'):icons[k]||(icons[k]=obstacle(k,64,1,2).toDataURL());
+const obsIcon=k=>k!=='grass'?src(k):icons[k]||(icons[k]=obstacle(k,64,1,1).toDataURL());
 const obsLeft=()=>Object.keys(G.level.obs||{}).reduce((a,k)=>a+remain(G,k),0);
 const goalText=L=>L.obs?Object.keys(L.obs).map(k=>OBS[k][2]).join(' dan '):L.collect?'Kumpulkan permata yang diminta':'Raih '+fmt(L.target)+' poin';
 function goalHTML(L,state){if(L.obs)return Object.keys(L.obs).map(k=>{const left=state?remain(state,k):null;return`<span class="${left===0?'ok':''}"><img src="${obsIcon(k)}" alt="${OBS[k][0]}">${left===null?'':left||'✓'}</span>`}).join('');
