@@ -1,5 +1,5 @@
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
-let save={unlocked:1,stars:{},inv:{hammer:3,shuffle:3,plus:3},sound:true,music:true};
+let save={unlocked:1,stars:{},inv:{hammer:3,shuffle:3,plus:3},sound:true,music:true,tut:0};
 try{Object.assign(save,JSON.parse(localStorage.getItem('agc')||'{}'))}catch(e){}
 const persist=()=>{try{localStorage.setItem('agc',JSON.stringify(save))}catch(e){}};
 Sfx.pref.sound=save.sound;Sfx.pref.music=save.music;
@@ -7,7 +7,7 @@ const COUNT=MOVES.length,def=i=>levelDef(i,MOVES[i]);
 const fmt=n=>n.toLocaleString('id-ID');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let G=null,cur=0,busy=false,over=false,gameId=0,screen='home';
-let W=0,F=0,S=0,D=1,sprites=[],sun,fire,bg,frameImg,parts=[],texts=[],shake=0,flash=0,sel=null,hammer=false,lastTouch=0,hint=null,shown=0;
+let coach=null,party=0,W=0,F=0,S=0,D=1,sprites=[],sun,rainbow,emblem,fire,bg,frameImg,parts=[],texts=[],shake=0,flash=0,sel=null,hammer=false,lastTouch=0,hint=null,shown=0;
 
 /* ---------- tombol & layar ---------- */
 function tool(icon,label,cls,fn,badge){const d=document.createElement('div');d.className='tool';
@@ -53,7 +53,7 @@ function intro(i){const L=def(i);
 
 /* ---------- papan ---------- */
 function resize(){const box=$('boardBox'),w=Math.floor(Math.min(box.clientWidth,box.clientHeight,520));if(w<80)return;W=w;F=Math.round(W*.094);S=(W-2*F)/N;D=devicePixelRatio||1;
-  cv.style.width=cv.style.height=W+'px';cv.width=cv.height=Math.round(W*D);sprites=COL.map((_,c)=>sprite('gem'+c,S,D,.96,true));sun=sprite('sun',S,D,1.02,true);fire=sprite('fire',S*1.3,D,1,false);makeBoard()}
+  cv.style.width=cv.style.height=W+'px';cv.width=cv.height=Math.round(W*D);sprites=COL.map((_,c)=>sprite('gem'+c,S,D,.96,true));rainbow=sprite('rainbow',S,D,1.08,true);emblem=IMG.sun;fire=sprite('fire',S*1.3,D,1,false);makeBoard()}
 function makeBoard(){bg=document.createElement('canvas');bg.width=bg.height=Math.round(W*D);const c=bg.getContext('2d');c.scale(D,D);
   c.fillStyle='#17110c';c.fillRect(F*.6,F*.6,W-F*1.2,W-F*1.2);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=F+x*S,Y=F+y*S;c.drawImage(IMG.stone,X,Y,S,S);if((x+y)%2){c.fillStyle='#ffd98a1c';c.fillRect(X+S*.06,Y+S*.06,S*.88,S*.88)}else{c.fillStyle='#0003';c.fillRect(X,Y,S,S)}}
@@ -62,7 +62,15 @@ function makeBoard(){bg=document.createElement('canvas');bg.width=bg.height=Math
 function move(t,fx,fy,d,bounce){t.a={fx,fy,t0:performance.now(),d,bounce}}
 const px=x=>F+(x+.5)*S;
 function start(i){closeModal();cur=i;gameId++;show('game');resize();G=makeGame(def(i));jadeStart=G.jadeLeft;G.grid.flat().forEach(t=>move(t,t.x,t.y-N,420+t.y*35,true));
-  busy=false;over=false;parts=[];texts=[];sel=null;hammer=false;hint=null;shown=0;lastTouch=performance.now();$('lv').textContent='LEVEL '+(i+1);boosters();hud()}
+  busy=false;over=false;parts=[];texts=[];sel=null;hammer=false;hint=null;shown=0;lastTouch=performance.now();$('lv').textContent='LEVEL '+(i+1);boosters();hud();coach=null;party=0;if(i<3&&save.tut<=i&&!save.stars[i+1])tip(i)}
+/* ---------- petunjuk pemain baru ---------- */
+const gems=(n,c)=>`<img src="${src('gem'+c)}" alt="${GEMNAME[c]}">`.repeat(n);
+const demo=(n,c,res)=>`<div class="demo">${gems(n,c)}<b>→</b><img class="res" src="${src(res)}" alt=""></div>`;
+function tip(i){const T=[
+ ['Cara Bermain',`<div class="demo">${gems(3,0)}</div><p>Geser permata ke sebelahnya sampai <b>3 sejenis</b> sejajar.</p><p>Ikuti lingkaran bercahaya untuk langkah pertamamu.</p>`],
+ ['Permata Sakti',`${demo(4,1,'gem1')}<p><b>4 sejajar</b>: permata bergaris yang menyapu satu baris atau kolom.</p><div class="demo"><span class="lshape">${[1,0,0,1,0,0,1,1,1].map(v=>v?gems(1,0):'<i></i>').join('')}</span><b>→</b><span class="burn"><img src="${src('fire')}" alt=""><img src="${src('gem0')}" alt=""></span></div><p><b>Bentuk L atau T</b>: permata berapi yang meledak.</p>`],
+ ['Permata Pelangi',`${demo(5,3,'rainbow')}<p><b>5 sejajar</b> membuat permata pelangi.</p><p>Tukar dengan warna apa saja untuk menghapus semua warna itu.</p>`]][i];
+ modal(T[0],T[1],[tool('play','Mengerti','green',()=>{save.tut=i+1;persist();closeModal();lastTouch=performance.now();if(i===0)coach=findMove(G)})])}
 function boosters(){const b=$('boosters');b.innerHTML='';
   const h=tool('hammer','Palu','orange'+(hammer?' sel':''),()=>{if(busy||over||!save.inv.hammer)return;hammer=!hammer;sel=null;boosters()},save.inv.hammer);
   b.append(h,tool('shuffle','Acak','blue',()=>{if(busy||over||!save.inv.shuffle)return;save.inv.shuffle--;persist();const from=G.grid.flat().map(t=>[t,t.x,t.y]);shuffle(G);from.forEach(([t,x,y])=>move(t,x,y,450));Sfx.zap();boosters()},save.inv.shuffle),
@@ -102,13 +110,18 @@ async function settle(m){const id=gameId;busy=true;hint=null;if(!(await cascade(
 async function trySwap(a,b){if(busy||over||!G)return;sel=null;const A=G.grid[a[1]][a[0]],B=G.grid[b[1]][b[0]],id=gameId;
   const m=startMove(G,a,b);
   if(!m){busy=true;move(A,b[0],b[1],150);move(B,a[0],a[1],150);A.a.back=B.a.back=true;Sfx.bad();await wait(320);if(id===gameId)busy=false;return}
-  busy=true;move(A,a[0],a[1],160);move(B,b[0],b[1],160);Sfx.swap();hud();await wait(170);if(id===gameId)settle(m)}
-async function win(id){over=true;const left=G.moves,total=G.level.moves,stars=left>=total*.3?3:left>=total*.12?2:1;
-  say('MENANG!',W/2,W/2,S*1.2,1.6);G.score+=left*300;const n=cur+1,first=(save.stars[n]||0)<3&&stars===3;
+  coach=null;busy=true;move(A,a[0],a[1],160);move(B,b[0],b[1],160);Sfx.swap();hud();await wait(170);if(id===gameId)settle(m)}
+async function win(id){over=true;busy=true;coach=null;const left=G.moves,total=G.level.moves,stars=left>=total*.3?3:left>=total*.12?2:1;
+  G.score+=left*300;const n=cur+1,first=(save.stars[n]||0)<3&&stars===3;
   save.stars[n]=Math.max(save.stars[n]||0,stars);save.unlocked=Math.max(save.unlocked,Math.min(COUNT,n+1));
-  let gift='';if(first){const k=['hammer','shuffle','plus'][n%3];save.inv[k]++;gift=`<p>Hadiah 3 bintang: +1 ${{hammer:'Palu',shuffle:'Acak',plus:'+5 Langkah'}[k]}</p>`}persist();Sfx.win();
-  for(let i=0;i<5;i++){for(let j=0;j<4;j++)burst(Math.random()*7,Math.random()*7,(Math.random()*6)|0);shake=10;await wait(220);if(id!==gameId)return}
-  await wait(500);if(id!==gameId)return;
+  let gift='';if(first){const k=['hammer','shuffle','plus'][n%3];save.inv[k]++;gift=`<p>Hadiah 3 bintang: +1 ${{hammer:'Palu',shuffle:'Acak',plus:'+5 Langkah'}[k]}</p>`}persist();Sfx.win();party=performance.now();say('MENANG!',W/2,W/2,S*1.2,1.5);await wait(1300);if(id!==gameId)return;
+  // Pesta kuil: sisa langkah berubah menjadi permata sakti lalu meledak bersama
+  const pool=G.grid.flat().filter(t=>!t.s&&t.c>=0).sort(()=>Math.random()-.5).slice(0,Math.min(left,10)),forced=[];
+  if(pool.length)say('PESTA KUIL!',W/2,W*.3,S*.8,1.5);
+  for(const t of pool){t.s=1+Math.random()*3|0;t.born=performance.now();forced.push(t);G.moves--;burst(t.x,t.y,t.c);Sfx.tap();hud();await wait(130);if(id!==gameId)return}
+  G.moves=0;hud();await wait(350);if(id!==gameId)return;
+  if(forced.length&&!(await cascade({forced,pivot:[],fx:[]},id)))return;
+  await wait(700);if(id!==gameId)return;
   modal(n===COUNT?'Kuil Ditaklukkan!':'Level Selesai!',`<div class="stars">${[0,1,2].map(i=>`<img src="${src(i<stars?'star':'star0')}" alt="" style="animation-delay:${.3+i*.35}s">`).join('')}</div><img class="hero" src="${src('hero_win')}" alt=""><div class="big-score">${fmt(G.score)}</div><p>Sisa ${left} langkah</p>${gift}`,
    [tool('map','Peta','blue',map),tool('redo','Ulangi','orange',()=>start(cur)),...(n<COUNT?[tool('next','Berikutnya','green',()=>{map();intro(cur+1)})]:[])]);
   for(let i=0;i<stars;i++)setTimeout(()=>id===gameId&&Sfx.star(i),400+i*350)}
@@ -135,7 +148,7 @@ function drawTile(t,n){let x=t.x,y=t.y,sx=1,sy=1,rot=0;const a=t.a;
   const picked=sel&&sel[0]===t.x&&sel[1]===t.y,hinted=hint&&hint.some(h=>h[0]===t.x&&h[1]===t.y);
   if(picked||hinted){sx=sy=1.08+Math.sin(n/120)*.09;g.fillStyle=picked?'#fff7':'#5ff2d655';g.beginPath();g.arc(px(x),px(y),S*.5,0,7);g.fill()}
   if(y<-.6)return;g.save();g.translate(px(x),px(y)+S*(1-sy)*.4);g.rotate(rot);g.scale(sx,sy);
-  if(t.s===4||t.c<0){g.rotate(n/900);g.drawImage(sun,-S/2,-S/2,S,S)}else{if(t.s===3){const k=1.3+Math.sin(n/90)*.07;g.drawImage(fire,-S*k/2,-S*k/2-S*.04,S*k,S*k)}g.drawImage(sprites[t.c],-S/2,-S/2,S,S);
+  if(t.s===4||t.c<0){const k=1+Math.sin(n/150)*.06;g.drawImage(rainbow,-S*k/2,-S*k/2,S*k,S*k)}else{if(t.s===3){const k=1.3+Math.sin(n/90)*.07;g.drawImage(fire,-S*k/2,-S*k/2-S*.04,S*k,S*k)}g.drawImage(sprites[t.c],-S/2,-S/2,S,S);
     if(t.s===1||t.s===2){if(t.s===2)g.rotate(Math.PI/2);g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,240,170,${.6+Math.sin(n/160)*.25})`;for(const o of[-.2,0,.2])g.fillRect(-S*.4,o*S-S*.035,S*.8,S*.07)}}
   g.restore()}
 let last=0;
@@ -156,15 +169,22 @@ function frame(n){requestAnimationFrame(frame);const dt=Math.min(3,(n-last)/16.7
    else if(p.k==='bolt'){g.strokeStyle='#fff2a8';g.lineWidth=3*al+1;g.beginPath();g.moveTo(p.x,p.y);for(let i=1;i<6;i++){const f=i/5,j=i<5?S*.25:0;g.lineTo(p.x+(p.tx-p.x)*f+(Math.random()-.5)*j,p.y+(p.ty-p.y)*f+(Math.random()-.5)*j)}g.stroke()}
    else{g.strokeStyle=p.c||'#ffcf5a';g.lineWidth=S*.15*al;g.beginPath();g.arc(p.x,p.y,(p.r||S*1.2)*(1.15-al)+S*.15,0,7);g.stroke()}}
   g.globalCompositeOperation='lighter';if(flash>.01){g.globalAlpha=flash;g.fillStyle='#ffb54a';g.fillRect(F,F,N*S,N*S);flash*=.86}
-  g.globalCompositeOperation='source-over';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  g.globalCompositeOperation='source-over';
+  if(party){const q=(n-party)/1600;if(q<1){const z=W*(.35+Math.min(1,q*2)*.45);g.save();g.translate(W/2,W/2);g.rotate(q*3);g.globalAlpha=Math.min(1,(1-q)*2)*.85;g.drawImage(emblem,-z/2,-z/2,z,z);g.restore();g.globalAlpha=1}else party=0}
+  if(coach&&!busy&&!over){const[a,b]=coach,q=(n%1300)/1300,e=Math.min(1,q*1.4),x=px(a[0]+(b[0]-a[0])*e),y=px(a[1]+(b[1]-a[1])*e);
+   g.strokeStyle='#fff';g.lineWidth=3;for(const c of coach){g.beginPath();g.arc(px(c[0]),px(c[1]),S*.52,0,7);g.stroke()}
+   g.fillStyle='#ffffffcc';g.strokeStyle='#ffc21f';g.lineWidth=5;g.beginPath();g.arc(x+S*.12,y+S*.18,S*.26,0,7);g.fill();g.stroke()}
+  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   texts=texts.filter(t=>t.l>0);for(const t of texts){t.l-=.018*dt;t.y-=.5*dt;g.globalAlpha=Math.max(0,Math.min(1,t.l*1.5));g.font=t.z+'px T,serif';
    const w=g.measureText(t.s).width/2+6,x=Math.max(w,Math.min(W-w,t.x));g.lineWidth=t.z*.2;g.strokeStyle='#3d0f5c';g.strokeText(t.s,x,t.y);const tg=g.createLinearGradient(0,t.y-t.z/2,0,t.y+t.z/2);tg.addColorStop(0,'#fff9c0');tg.addColorStop(.5,'#ffc21f');tg.addColorStop(1,'#ff3d6d');g.fillStyle=tg;g.fillText(t.s,x,t.y)}
   g.globalAlpha=1;if(shown!==G.score){shown+=Math.ceil((G.score-shown)/8);$('sc').textContent=fmt(shown)}else $('sc').textContent=fmt(shown)}
 
 /* ---------- mulai ---------- */
-window.onBack=()=>{if($('modal').classList.contains('on')){if(over)map();else closeModal();return'ok'}if(screen==='game'){pause();return'ok'}if(screen==='map'){home();return'ok'}return'exit'};
+function askExit(){modal('Keluar?',`<img class="hero" src="${src('hero_lose')}" alt=""><p>Yakin mau meninggalkan kuil?</p>`,[tool('close','Tidak','red',closeModal),tool('next','Keluar','green',()=>window.Android&&Android.exit())])}
+window.onBack=()=>{if($('loading'))return'ok';if($('modal').classList.contains('on')){if(over)map();else closeModal();return'ok'}if(screen==='game'){pause();return'ok'}if(screen==='map'){home();return'ok'}askExit();return'ok'};
 document.addEventListener('visibilitychange',()=>document.hidden?Sfx.pause():Sfx.resume());
 document.addEventListener('pointerdown',()=>Sfx.init(),{once:true});
 for(let i=0;i<22;i++)$('embers').insertAdjacentHTML('beforeend',`<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*9}s;animation-delay:${-Math.random()*12}s"></i>`);
 addEventListener('resize',()=>{if(screen==='game')resize()});
-loadArt().then(()=>{home();requestAnimationFrame(frame)});
+const opened=performance.now();
+loadArt(f=>$('loadFill').style.width=f*100+'%').then(async()=>{home();requestAnimationFrame(frame);await wait(Math.max(0,1400-(performance.now()-opened)));$('loading').classList.add('gone');await wait(500);$('loading').remove()});

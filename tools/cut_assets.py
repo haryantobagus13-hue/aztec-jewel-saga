@@ -75,3 +75,4 @@ c=cut(ic);c=c.crop(c.getbbox());c.resize((192,192),Image.LANCZOS).save(R+'mipmap
 w=ic.width;inner=ic.crop((int(w*.065),int(w*.065),int(w*.935),int(w*.935)))
 from PIL import ImageFilter
 bg=inner.resize((432,432)).filter(ImageFilter.GaussianBlur(14));bg.paste(inner.resize((360,360),Image.LANCZOS),(36,36));bg.save(R+'drawable-xxxhdpi/ic_art.png')
+rb=cut(sp.crop((0,0,int(722*k),sp.height)),soft=190);save(rb.crop(rb.getbbox()),'rainbow',200,92)

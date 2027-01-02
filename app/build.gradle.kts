@@ -7,8 +7,8 @@ android {
     applicationId = "com.haryanto.aztecgemcrush"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
-    versionName = "1.1"
+    versionCode = 3
+    versionName = "1.2"
   }
   // Kunci khusus APK uji coba, supaya update tidak menghapus progres.
   // Untuk rilis Play Store wajib pakai kunci lain yang dirahasiakan.

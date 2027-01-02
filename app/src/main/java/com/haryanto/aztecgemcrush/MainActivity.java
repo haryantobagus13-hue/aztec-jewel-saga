@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
@@ -28,6 +29,13 @@ public class MainActivity extends Activity {
     s.setDomStorageEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setTextZoom(100);
+    // Hanya halaman lokal dari assets yang dimuat, jadi jembatan ini aman
+    web.addJavascriptInterface(new Object() {
+      @JavascriptInterface
+      public void exit() {
+        runOnUiThread(MainActivity.this::finish);
+      }
+    }, "Android");
     root.addView(web);
     // Jangan biarkan tombol tertutup poni kamera atau bilah sistem
     root.setOnApplyWindowInsetsListener((v, insets) -> {
