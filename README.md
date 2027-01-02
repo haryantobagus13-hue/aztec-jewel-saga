@@ -1,19 +1,23 @@
-# Aztec Jewel Saga — Reference UI Rebuild
+# Aztec Jewel Saga
 
-The active app is a fresh lightweight Canvas 2D implementation based on the user's own unpublished APK screenshot. The previous experimental Three.js runtime is no longer loaded by the root entry point.
+## Active game source
 
-## Active runtime
+The active game is a standalone replacement based on the uploaded **Permata Aztec - Demo.html** source.
 
-- `index.html` loads only `v4/main.js` and `v4/style.css`.
-- `v4/main.js` draws the 8×8 jewel board and six distinct Aztec-inspired gem silhouettes/glyphs directly on Canvas.
-- `v4/style.css` reproduces the dark moss/temple palette, gold-framed HUD, level/moves/score panels, progress bar, and gold controls.
-- Basic match-three selection, swaps, match clearing, gravity/refill, scoring and restart are implemented.
-- Rendering is capped to a modest device pixel ratio for mobile performance.
+- `index.html` is the single active game implementation.
+- It contains its own markup, styling, Canvas renderer, gem sprites, board, input handling, match detection, cascades, scoring, effects, audio synthesis and result overlay.
+- The previous experimental v3 Three.js and v4 Canvas rebuild files have been removed.
+- No previous renderer is imported or combined with this implementation.
 
-## Design reference
+## Current game features
 
-Use the user's uploaded APK screenshot as the visual direction: “PERMATA AZTEC”, green-black temple background, bronze/gold frame, 8×8 stone tile board, six jewel colors/shapes with different glyphs, and compact gold buttons. Do not reintroduce the unrelated photorealistic 3D direction unless the user asks.
+- 8×8 match-three board, six distinct gem silhouettes and glyphs.
+- Swipe / adjacent selection and swap.
+- Match detection, cascade, gravity and refill.
+- Score target 3,000 and 20 moves.
+- Gem shards, sparks, dust, flashes, combo text, shake and vibration.
+- Restart, sound toggle and win/loss overlay.
 
-## Verification
+## Verification status
 
-GitHub files have been committed and the root entry point has been checked to load the v4 runtime rather than v3 or the legacy renderer. Actual Android browser gameplay, touch accuracy, audio, and frame rate still require testing on device. Do not claim those tests have passed.
+The root `index.html` replacement was committed to `main`. It has not yet been verified in a live Android browser or profiled on the user's device. The source currently uses devicePixelRatio directly; mobile performance tuning should be performed only as a separate, measured follow-up while keeping this single implementation as the only source of truth.
